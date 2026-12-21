@@ -48,7 +48,7 @@ The classes are Tailwind's default `neutral` and `sky` palette, so the look foll
 
 ## Releasing
 
-Releases are manual: add a changeset (`pnpm run changeset`), `pnpm exec changeset version`, merge, then `npm publish --otp=<code>` (`prepack` builds and checks the package first).
+Add a changeset (`pnpm run changeset`) and merge. The Release workflow then opens a version PR; merging it publishes to npm through trusted publishing.
 
 ## Development
 

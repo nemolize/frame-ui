@@ -1,0 +1,122 @@
+name: Release
+
+# npmjs.com must have this repo + filename registered as a trusted publisher
+# before the OIDC publish below can work.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  # Drop this and a pending publish is evicted. actionlint rejects the key.
+  queue: max
+
+jobs:
+  select-mode:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: nemolize/actions/setup@v1.5.0
+
+      # Without this the action would publish on a merge that carries no changeset.
+      - id: select-mode
+        uses: changesets/action/select-mode@v2.2.0
+
+  version:
+    if: needs.select-mode.outputs.mode == 'version'
+    needs: select-mode
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: nemolize/actions/setup@v1.5.0
+
+      # ci.yml does not run on the PR this opens — GITHUB_TOKEN authors it.
+      - run: pnpm run verify
+
+      - uses: changesets/action/version@v2.2.0
+
+  pack:
+    if: needs.select-mode.outputs.mode == 'publish'
+    needs: select-mode
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: nemolize/actions/setup@v1.5.0
+
+      # Nothing here can await ci.yml's run of the same push; `verify` includes
+      # check:package, which proves the exports map matches the packed artefact.
+      - run: pnpm run verify
+
+      - id: pack
+        uses: changesets/action/pack@v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: nemolize/actions/setup@v1.5.0
+
+      - uses: changesets/action/publish@v2.2.0
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+
+      # pnpm swallows a rejected OIDC exchange, leaving only a bare 404 above.
+      - if: failure()
+        run: node scripts/diagnose-npm-oidc.mjs
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')
+          tag="v$version"
+          if gh release view "$tag" --json tagName > /dev/null 2> "$RUNNER_TEMP/err"; then
+            echo "$tag already has a release"
+            exit 0
+          fi
+          grep -q 'release not found' "$RUNNER_TEMP/err" || { cat "$RUNNER_TEMP/err"; exit 1; }
+          awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::CHANGELOG.md has no notes under \"## $version\""; exit 1; }
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
