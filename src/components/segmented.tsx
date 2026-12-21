@@ -39,7 +39,7 @@ export const Segmented = <T extends string>({
             onClick={() => {
               onChange(option.value);
             }}
-            className={`m-0 grow basis-0 border-0 px-0.5 py-1 text-xs [font:inherit] ${controlStyles.disabled} ${
+            className={`m-0 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs ${controlStyles.disabled} ${
               selected ? controlStyles.selected : controlStyles.unselected
             }`}
           >

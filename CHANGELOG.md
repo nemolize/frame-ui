@@ -1,5 +1,11 @@
 # @nemolize/frame-ui
 
+## 0.1.1
+
+### Patch Changes
+
+- Fix `Segmented` and `Select` text being larger than `text-xs`: the font reset now inherits only the font family, not the size.
+
 ## 0.1.0
 
 ### Minor Changes
