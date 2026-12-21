@@ -28,6 +28,8 @@ Do not import `styles.css`: it would repeat Tailwind's utilities in a second sty
 @source "../node_modules/@nemolize/frame-ui/dist";
 ```
 
+In an app without Tailwind, the rules sit in `@layer utilities`: an unlayered reset of your own (normalize.css and the like) beats them, so put it in a lower layer.
+
 The classes are Tailwind's default `neutral` and `sky` palette, so the look follows your theme.
 
 `controlStyles` exports the shared class strings (label, value, field, focus, selected) for controls of your own that should match.

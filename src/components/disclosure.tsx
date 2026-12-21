@@ -29,7 +29,7 @@ export const Disclosure = ({
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={onToggle}
-            className="m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left font-[inherit] tracking-[inherit] text-inherit uppercase focus-visible:outline-2 focus-visible:outline-sky-400"
+            className="m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left tracking-[inherit] text-inherit uppercase [font:inherit] focus-visible:outline-2 focus-visible:outline-sky-400"
           >
             <svg
               aria-hidden="true"
@@ -51,7 +51,7 @@ export const Disclosure = ({
       <div
         id={bodyId}
         hidden={!open}
-        className={`[&[hidden]]:hidden ${bodyClassName ?? ""}`}
+        className={`[&[hidden]]:hidden! ${bodyClassName ?? ""}`}
       >
         {children}
       </div>

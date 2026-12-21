@@ -105,6 +105,40 @@ describe("Segmented", () => {
   });
 });
 
+describe("disabled", () => {
+  it("does not report a click on a disabled Segmented radio", async () => {
+    const onChange = vi.fn();
+    render(
+      <Segmented
+        label="AA"
+        value="off"
+        disabled
+        options={[
+          { value: "off", label: "Off" },
+          { value: "fxaa", label: "FXAA" },
+        ]}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole("radio", { name: "FXAA" }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("radio", { name: "FXAA" })).toBeDisabled();
+  });
+
+  it("disables the Select", () => {
+    render(
+      <Select
+        label="Scene"
+        value="a"
+        disabled
+        options={[{ value: "a", label: "Alpha" }]}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("combobox", { name: "Scene" })).toBeDisabled();
+  });
+});
+
 describe("Select", () => {
   it("names the select by its label alone and reports the option", async () => {
     const onChange = vi.fn();

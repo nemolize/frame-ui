@@ -33,7 +33,7 @@ export const Select = <T extends string>({
         );
         if (selected !== undefined) onChange(selected.value);
       }}
-      className={`mt-1 ${controlStyles.field} ${controlStyles.focus} focus-visible:outline-offset-2`}
+      className={`mt-1 ${controlStyles.field} ${controlStyles.focus} ${controlStyles.disabled} focus-visible:outline-offset-2`}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>

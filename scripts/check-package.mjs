@@ -34,7 +34,7 @@ for (const rule of [
   ".flex{",
   ".accent-sky-400{",
   ".bg-sky-500{",
-  "[hidden]{display:none}",
+  "[hidden]{display:none!important}",
 ]) {
   if (!css.includes(rule)) problems.push(`styles.css lacks ${rule}`);
 }
