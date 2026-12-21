@@ -46,7 +46,7 @@
     "lint": "run-p --continue-on-error \"lint:*\"",
     "lint:eslint": "eslint .",
     "lint:prettier": "prettier --check .",
-    "lint:typecheck": "tsc --noEmit",
+    "lint:typecheck": "run-p typecheck:*",
     "fix": "run-s --continue-on-error fix:eslint fix:prettier",
     "fix:eslint": "eslint . --fix",
     "fix:prettier": "prettier --write .",
@@ -54,14 +54,13 @@
     "check:package": "node scripts/check-package.mjs",
     "verify": "run-s lint test build check:package build-storybook",
     "changeset": "changeset",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "typecheck:src": "tsc --noEmit",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "prepack": "run-s build check:package"
   },
   "peerDependencies": {
     "react": "^19.0.0"
-  },
-  "dependencies": {
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.0",

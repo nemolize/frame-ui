@@ -1,4 +1,4 @@
-import { cn } from "../lib/cn";
+import { controlStyles, labelStyle } from "../control-styles";
 
 export type SelectOption<T extends string> = {
   readonly value: T;
@@ -11,22 +11,19 @@ export type SelectProps<T extends string> = {
   readonly value: T;
   readonly options: readonly SelectOption<T>[];
   readonly onChange: (value: T) => void;
-  readonly className?: string;
 };
 
 export const Select = <T extends string>({
   label,
-  disabled = false,
+  disabled,
   value,
   options,
   onChange,
-  className,
 }: SelectProps<T>) => (
-  <label className={cn("block text-sm text-neutral-200", className)}>
+  <label className={`block ${labelStyle(disabled)}`}>
     <span>{label}</span>
     <select
-      // Without it the accessible name is the label plus every option's text,
-      // because the label wraps the select's own subtree.
+      // The label wraps the select, so without this the accessible name also carries the option text.
       aria-label={label}
       value={value}
       disabled={disabled}
@@ -36,7 +33,7 @@ export const Select = <T extends string>({
         );
         if (selected !== undefined) onChange(selected.value);
       }}
-      className="mt-1 box-border w-full rounded border border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+      className={`mt-1 ${controlStyles.field} ${controlStyles.focus} focus-visible:outline-offset-2`}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>

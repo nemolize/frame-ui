@@ -22,7 +22,7 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
     "erasableSyntaxOnly": true,
-    "types": ["node"]
+    "types": []
   },
-  "include": ["src", "stories", "*.ts", ".storybook"]
+  "include": ["src", "stories"]
 }

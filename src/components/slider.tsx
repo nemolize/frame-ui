@@ -1,4 +1,4 @@
-import { cn } from "../lib/cn";
+import { controlStyles, labelStyle } from "../control-styles";
 
 export type SliderProps = {
   readonly label: string;
@@ -9,9 +9,8 @@ export type SliderProps = {
   readonly format: (value: number) => string;
   readonly onChange: (value: number) => void;
   readonly disabled?: boolean;
-  /** The number shown beside the label; defaults to `value`. Lets a control show a derived value while the track keeps the raw one. */
+  /** Defaults to `value`. */
   readonly shown?: number;
-  readonly className?: string;
 };
 
 export const Slider = ({
@@ -24,18 +23,11 @@ export const Slider = ({
   onChange,
   disabled,
   shown = value,
-  className,
 }: SliderProps) => (
-  <label
-    className={cn(
-      "block text-sm",
-      disabled === true ? "text-neutral-600" : "text-neutral-200",
-      className,
-    )}
-  >
+  <label className={`block ${labelStyle(disabled)}`}>
     <span className="flex justify-between">
       <span>{label}</span>
-      <span className="font-mono text-neutral-400">{format(shown)}</span>
+      <span className={controlStyles.value}>{format(shown)}</span>
     </span>
     <input
       type="range"
@@ -47,7 +39,7 @@ export const Slider = ({
       onChange={(event) => {
         onChange(Number(event.target.value));
       }}
-      className="mt-1 w-full accent-sky-400"
+      className={`m-0 mt-1 w-full ${controlStyles.accent}`}
     />
   </label>
 );

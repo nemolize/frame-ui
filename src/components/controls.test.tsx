@@ -126,7 +126,7 @@ describe("Select", () => {
 });
 
 describe("Section", () => {
-  const Harness = ({ keep }: { keep: (value: string) => void }) => {
+  const Harness = () => {
     const [open, setOpen] = useState(true);
     return (
       <Section
@@ -137,13 +137,13 @@ describe("Section", () => {
         }}
         action={<button type="button">Pin</button>}
       >
-        <input aria-label="inner" onChange={(e) => keep(e.target.value)} />
+        <input aria-label="inner" />
       </Section>
     );
   };
 
   it("hides the body without unmounting it", async () => {
-    render(<Harness keep={() => {}} />);
+    render(<Harness />);
     const inner = screen.getByLabelText("inner");
     const toggle = screen.getByRole("button", { name: "Fog" });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -154,7 +154,7 @@ describe("Section", () => {
   });
 
   it("keeps the action outside the toggle button", () => {
-    render(<Harness keep={() => {}} />);
+    render(<Harness />);
     expect(screen.getByRole("button", { name: "Pin" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Fog" })).toBeInTheDocument();
   });

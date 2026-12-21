@@ -1,5 +1,4 @@
-// Fails if the built package breaks the zero-runtime-styling promise.
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const walk = (dir) =>
@@ -9,23 +8,47 @@ const walk = (dir) =>
   });
 
 const problems = [];
-const css = readFileSync("dist/styles.css", "utf8");
-if (css.includes("@import"))
-  problems.push("dist/styles.css is not self-contained");
-if (css.length === 0) problems.push("dist/styles.css is empty");
+const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 
-const banned = /@emotion|styled-components|goober|stitches|@base-ui/;
+const targets = [
+  pkg.exports["."].types,
+  pkg.exports["."].import,
+  pkg.exports["./styles.css"],
+];
+for (const target of targets) {
+  if (!existsSync(target)) problems.push(`exports target missing: ${target}`);
+}
+
+const css = readFileSync("dist/styles.css", "utf8");
+if (css.includes("@import")) problems.push("styles.css is not self-contained");
+const order = [
+  css.indexOf("@layer theme{"),
+  css.indexOf("@layer base,components;"),
+  css.indexOf("@layer utilities{"),
+];
+if (order.includes(-1) || order[0] > order[1] || order[1] > order[2])
+  problems.push(
+    "styles.css does not declare the layers as theme, base, components, utilities",
+  );
+for (const rule of [
+  ".flex{",
+  ".accent-sky-400{",
+  ".bg-sky-500{",
+  "[hidden]{display:none}",
+]) {
+  if (!css.includes(rule)) problems.push(`styles.css lacks ${rule}`);
+}
+if (css.includes("README") || css.includes(".storybook"))
+  problems.push("styles.css scanned more than the components");
+
+const banned =
+  /@emotion|styled-components|goober|stitches|@base-ui|tailwind-merge|clsx/;
 for (const file of walk("dist").filter((f) => f.endsWith(".mjs"))) {
-  const text = readFileSync(file, "utf8");
-  if (banned.test(text))
+  if (banned.test(readFileSync(file, "utf8")))
     problems.push(`${file} pulls a runtime styling or heavy UI dependency`);
 }
-const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-const deps = Object.keys(pkg.dependencies ?? {})
-  .sort()
-  .join(",");
-if (deps !== "clsx,tailwind-merge")
-  problems.push(`unexpected runtime dependencies: ${deps}`);
+if (Object.keys(pkg.dependencies ?? {}).length > 0)
+  problems.push("the package must have no runtime dependencies");
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));

@@ -12,3 +12,4 @@ export {
 } from "./components/select";
 export { Slider, type SliderProps } from "./components/slider";
 export { Toggle, type ToggleProps } from "./components/toggle";
+export { controlStyles } from "./control-styles";

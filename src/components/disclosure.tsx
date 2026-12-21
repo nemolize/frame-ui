@@ -1,7 +1,5 @@
 import { useId } from "react";
 
-import { cn } from "../lib/cn";
-
 export type DisclosureProps = {
   readonly title: string;
   readonly open: boolean;
@@ -25,13 +23,13 @@ export const Disclosure = ({
   return (
     <>
       <div className="flex items-center gap-1">
-        <h2 className="min-w-0 grow text-xs font-semibold tracking-widest text-neutral-500 uppercase">
+        <h2 className="m-0 min-w-0 grow text-xs font-semibold tracking-widest text-neutral-500 uppercase">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={onToggle}
-            className="flex w-full items-center gap-1 rounded py-1 text-left uppercase focus-visible:outline-2 focus-visible:outline-sky-400"
+            className="m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left font-[inherit] tracking-[inherit] text-inherit uppercase focus-visible:outline-2 focus-visible:outline-sky-400"
           >
             <svg
               aria-hidden="true"
@@ -41,7 +39,7 @@ export const Disclosure = ({
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={cn("size-5 shrink-0", open ? "" : "-rotate-90")}
+              className={`size-5 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`}
             >
               <path d="m6 9 6 6 6-6" />
             </svg>
@@ -50,7 +48,11 @@ export const Disclosure = ({
         </h2>
         {action}
       </div>
-      <div id={bodyId} hidden={!open} className={bodyClassName}>
+      <div
+        id={bodyId}
+        hidden={!open}
+        className={`[&[hidden]]:hidden ${bodyClassName ?? ""}`}
+      >
         {children}
       </div>
     </>
