@@ -5,7 +5,7 @@ export const controlStyles = {
   value: "font-mono text-neutral-400",
   accent: "accent-sky-400",
   field:
-    "box-border w-full rounded border [font:inherit] border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200",
+    "box-border w-full rounded border font-[inherit] border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200",
   focus: "focus-visible:outline-2 focus-visible:outline-sky-400",
   disabled: "disabled:opacity-50",
   selected: "bg-sky-500 text-white",
