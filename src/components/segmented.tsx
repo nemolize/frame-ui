@@ -32,6 +32,8 @@ export const Segmented = <T extends string>({
   // Follows focus, so one Tab still leaves when the parent rejects a change.
   const [focused, setFocused] = useState<T | null>(null);
   const focusedIndex = options.findIndex((option) => option.value === focused);
+  // A removed button fires no blur.
+  if (focused !== null && focusedIndex < 0) setFocused(null);
   const tabStop =
     focusedIndex >= 0
       ? focusedIndex
@@ -93,8 +95,11 @@ export const Segmented = <T extends string>({
               onKeyDown={(event) => {
                 moveByArrow(event, index);
               }}
-              className={`m-0 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs ${controlStyles.disabled} ${
-                selected ? controlStyles.selected : controlStyles.unselected
+              // Inset, because the group clips whatever is drawn outside a button.
+              className={`m-0 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs focus-visible:-outline-offset-2 ${controlStyles.disabled} ${
+                selected
+                  ? `${controlStyles.selected} focus-visible:outline-2 focus-visible:outline-white`
+                  : `${controlStyles.unselected} ${controlStyles.focus}`
               }`}
             >
               {option.label}
