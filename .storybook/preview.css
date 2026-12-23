@@ -5,6 +5,4 @@
 body {
   background: var(--color-neutral-900);
   color: var(--color-neutral-200);
-  padding: 1rem;
-  max-width: 20rem;
 }

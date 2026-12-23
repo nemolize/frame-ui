@@ -46,6 +46,8 @@ jobs:
           persist-credentials: false
       - uses: nemolize/actions/setup@v1.5.0
 
+      - name: Install the browser for the Storybook tests
+        run: pnpm exec playwright install --with-deps --only-shell chromium
       # ci.yml does not run on the PR this opens — GITHUB_TOKEN authors it.
       - run: pnpm run verify
 
@@ -66,6 +68,8 @@ jobs:
           persist-credentials: false
       - uses: nemolize/actions/setup@v1.5.0
 
+      - name: Install the browser for the Storybook tests
+        run: pnpm exec playwright install --with-deps --only-shell chromium
       # Nothing here can await ci.yml's run of the same push; `verify` includes
       # check:package, which proves the exports map matches the packed artefact.
       - run: pnpm run verify
