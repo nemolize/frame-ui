@@ -68,6 +68,64 @@ describe("Toggle", () => {
   });
 });
 
+describe("hint", () => {
+  const slider = (hint?: React.ReactNode) => (
+    <Slider
+      label="Exposure"
+      hint={hint}
+      value={1}
+      min={0}
+      max={2}
+      step={1}
+      format={(v) => `${v} EV`}
+      onChange={() => {}}
+    />
+  );
+
+  it("keeps the slider named by its label and value", () => {
+    render(slider("Brightness."));
+    expect(
+      screen.getByRole("slider", { name: "Exposure 1 EV" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "About Exposure" }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([false, true, "", null])("adds no button for %j", (hint) => {
+    render(slider(hint));
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("takes the buttons' accessible names from the caller", () => {
+    render(
+      <Toggle
+        label="Bloom"
+        hint="Glow."
+        hintLabels={{ open: "Bloom help", close: "Dismiss" }}
+        checked={false}
+        onChange={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Bloom help" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Dismiss", hidden: true }),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves the checkbox alone when the button is pressed", async () => {
+    const onChange = vi.fn();
+    render(
+      <Toggle label="Bloom" hint="Glow." checked={false} onChange={onChange} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "About Bloom" }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("checkbox", { name: "Bloom" })).toBeInTheDocument();
+  });
+});
+
 describe("disabled", () => {
   it("disables the Select", () => {
     render(
