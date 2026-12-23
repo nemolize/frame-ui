@@ -1,7 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>nemolize/renovate-config",
-    "local>nemolize/renovate-config:actions-lock"
-  ]
+  "extends": ["local>nemolize/renovate-config"]
 }
