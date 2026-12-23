@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent } from "storybook/test";
 
-import { Segmented, type SegmentedProps } from "../src";
-import { ArgState } from "./arg-state";
+import { Segmented } from "../src";
+import { withArgState } from "./arg-state";
 
 const meta = {
   title: "Forms/Segmented",
@@ -19,24 +18,7 @@ const meta = {
     disabled: false,
     onChange: fn(),
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<SegmentedProps<string>>();
-    return (
-      <ArgState arg={args.value}>
-        {(value, set) => (
-          <Segmented
-            {...args}
-            value={value}
-            onChange={(value) => {
-              args.onChange(value);
-              set(value);
-              updateArgs({ value });
-            }}
-          />
-        )}
-      </ArgState>
-    );
-  },
+  decorators: [withArgState("value", "onChange")],
 } satisfies Meta<typeof Segmented>;
 
 export default meta;
@@ -59,5 +41,9 @@ export const Interaction: Story = {
     await userEvent.click(smaa);
     await expect(args.onChange).toHaveBeenLastCalledWith("smaa");
     await expect(smaa).toBeChecked();
+    const off = canvas.getByRole("radio", { name: "Off" });
+    await userEvent.click(off);
+    await expect(args.onChange).toHaveBeenLastCalledWith("off");
+    await expect(off).toBeChecked();
   },
 };

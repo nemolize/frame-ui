@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent } from "storybook/test";
 
-import { Toggle, type ToggleProps } from "../src";
-import { ArgState } from "./arg-state";
+import { Toggle } from "../src";
+import { withArgState } from "./arg-state";
 
 const meta = {
   title: "Forms/Toggle",
@@ -14,24 +13,7 @@ const meta = {
     disabled: false,
     onChange: fn(),
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<ToggleProps>();
-    return (
-      <ArgState arg={args.checked}>
-        {(checked, set) => (
-          <Toggle
-            {...args}
-            checked={checked}
-            onChange={(checked) => {
-              args.onChange(checked);
-              set(checked);
-              updateArgs({ checked });
-            }}
-          />
-        )}
-      </ArgState>
-    );
-  },
+  decorators: [withArgState("checked", "onChange")],
 } satisfies Meta<typeof Toggle>;
 
 export default meta;
@@ -52,5 +34,8 @@ export const Interaction: Story = {
     await userEvent.click(checkbox);
     await expect(args.onChange).toHaveBeenLastCalledWith(false);
     await expect(checkbox).not.toBeChecked();
+    await userEvent.click(checkbox);
+    await expect(args.onChange).toHaveBeenLastCalledWith(true);
+    await expect(checkbox).toBeChecked();
   },
 };

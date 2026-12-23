@@ -9,6 +9,8 @@ const config: StorybookConfig = {
     "@storybook/addon-vitest",
   ],
   framework: "@storybook/react-vite",
+  // The default docgen resolves no props for `Omit<DisclosureProps, …>`.
+  typescript: { reactDocgen: "react-docgen-typescript" },
   viteFinal: (viteConfig) => ({
     ...viteConfig,
     plugins: [...(viteConfig.plugins ?? []), tailwindcss()],

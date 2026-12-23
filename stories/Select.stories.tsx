@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent } from "storybook/test";
 
-import { Select, type SelectProps } from "../src";
-import { ArgState } from "./arg-state";
+import { Select } from "../src";
+import { withArgState } from "./arg-state";
 
 const meta = {
   title: "Forms/Select",
@@ -18,24 +17,7 @@ const meta = {
     disabled: false,
     onChange: fn(),
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<SelectProps<string>>();
-    return (
-      <ArgState arg={args.value}>
-        {(value, set) => (
-          <Select
-            {...args}
-            value={value}
-            onChange={(value) => {
-              args.onChange(value);
-              set(value);
-              updateArgs({ value });
-            }}
-          />
-        )}
-      </ArgState>
-    );
-  },
+  decorators: [withArgState("value", "onChange")],
 } satisfies Meta<typeof Select>;
 
 export default meta;
@@ -56,5 +38,8 @@ export const Interaction: Story = {
     await userEvent.selectOptions(select, "b");
     await expect(args.onChange).toHaveBeenLastCalledWith("b");
     await expect(select).toHaveValue("b");
+    await userEvent.selectOptions(select, "a");
+    await expect(args.onChange).toHaveBeenLastCalledWith("a");
+    await expect(select).toHaveValue("a");
   },
 };

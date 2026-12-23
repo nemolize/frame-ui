@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useArgs } from "storybook/preview-api";
 import { expect, fireEvent, fn } from "storybook/test";
 
-import { Slider, type SliderProps } from "../src";
-import { ArgState } from "./arg-state";
+import { Slider } from "../src";
+import { withArgState } from "./arg-state";
 
 const meta = {
   title: "Forms/Slider",
@@ -18,24 +17,7 @@ const meta = {
     disabled: false,
     onChange: fn(),
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<SliderProps>();
-    return (
-      <ArgState arg={args.value}>
-        {(value, set) => (
-          <Slider
-            {...args}
-            value={value}
-            onChange={(value) => {
-              args.onChange(value);
-              set(value);
-              updateArgs({ value });
-            }}
-          />
-        )}
-      </ArgState>
-    );
-  },
+  decorators: [withArgState("value", "onChange")],
 } satisfies Meta<typeof Slider>;
 
 export default meta;
@@ -45,10 +27,10 @@ export const Default: Story = {};
 
 /** `shown` displays a value other than the one the track holds. */
 export const ShownValue: Story = {
+  render: (args) => <Slider {...args} shown={args.value / 4} />,
   args: {
     label: "Exposure (auto)",
     value: 2,
-    shown: 0.5,
     step: 0.1,
     format: (v) => `${v.toFixed(2)} EV`,
   },
@@ -71,5 +53,8 @@ export const Interaction: Story = {
     await fireEvent.change(slider, { target: { value: "2.5" } });
     await expect(args.onChange).toHaveBeenLastCalledWith(2.5);
     await expect(await canvas.findByText("2.50")).toBeVisible();
+    await fireEvent.change(slider, { target: { value: "2" } });
+    await expect(args.onChange).toHaveBeenLastCalledWith(2);
+    await expect(slider).toHaveValue("2");
   },
 };

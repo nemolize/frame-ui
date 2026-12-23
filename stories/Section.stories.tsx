@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent } from "storybook/test";
 
-import { Section, type SectionProps, Toggle } from "../src";
-import { ArgState } from "./arg-state";
+import { Section } from "../src";
+import { withArgState } from "./arg-state";
+import { DemoControls } from "./demo-controls";
 
 const meta = {
   title: "Layout/Section",
@@ -13,30 +13,13 @@ const meta = {
     open: true,
     onToggle: fn(),
     action: <span className="text-xs text-neutral-500">action</span>,
-    children: <Toggle label="Joysticks" checked onChange={fn()} />,
+    children: <DemoControls />,
   },
   argTypes: {
     action: { control: false },
     children: { control: false },
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<SectionProps>();
-    return (
-      <ArgState arg={args.open}>
-        {(open, set) => (
-          <Section
-            {...args}
-            open={open}
-            onToggle={() => {
-              args.onToggle();
-              set(!open);
-              updateArgs({ open: !open });
-            }}
-          />
-        )}
-      </ArgState>
-    );
-  },
+  decorators: [withArgState("open", "onToggle", (open) => !open)],
 } satisfies Meta<typeof Section>;
 
 export default meta;
@@ -50,7 +33,9 @@ export const Closed: Story = {
     await expect(
       canvas.getByRole("button", { name: "Display" }),
     ).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.queryByRole("checkbox")).not.toBeInTheDocument();
+    await expect(
+      canvas.getByRole("checkbox", { hidden: true }),
+    ).not.toBeVisible();
   },
 };
 
@@ -60,5 +45,8 @@ export const Interaction: Story = {
     await userEvent.click(header);
     await expect(args.onToggle).toHaveBeenCalledOnce();
     await expect(header).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(header);
+    await expect(args.onToggle).toHaveBeenCalledTimes(2);
+    await expect(header).toHaveAttribute("aria-expanded", "true");
   },
 };
