@@ -1,0 +1,84 @@
+import { useId } from "react";
+
+import { controlStyles } from "../control-styles";
+
+export type HintProps = {
+  /** Accessible name of the `?` button. */
+  readonly label: string;
+  /** Accessible name of the close button. Defaults to `Close`. */
+  readonly closeLabel?: string | undefined;
+  readonly children: React.ReactNode;
+};
+
+export type HintedProps = {
+  /** Explanation behind a `?` after the label. */
+  readonly hint?: React.ReactNode;
+  /** Accessible names of the hint's buttons. Default to `About <label>` and `Close`. */
+  readonly hintLabels?:
+    { readonly open?: string; readonly close?: string } | undefined;
+};
+
+// The panel inherits from wherever the button sits, hence the text resets.
+const panel = [
+  // Without the Popover API nothing would ever hide the panel.
+  "not-supports-[selector(:popover-open)]:hidden",
+  "fixed inset-0 m-auto box-border h-fit max-h-[40dvh] w-[min(18rem,90vw)] overflow-auto",
+  "rounded border border-neutral-700 bg-neutral-800 p-3 shadow-lg",
+  "text-left font-normal tracking-normal whitespace-normal normal-case wrap-anywhere text-neutral-200 text-sm",
+  "supports-[anchor-scope:--frame-hint]:inset-auto supports-[anchor-scope:--frame-hint]:m-1",
+  "supports-[anchor-scope:--frame-hint]:[position-anchor:--frame-hint]",
+  "supports-[anchor-scope:--frame-hint]:[position-area:bottom]",
+  "supports-[anchor-scope:--frame-hint]:[position-try-fallbacks:flip-block]",
+  "supports-[anchor-scope:--frame-hint]:[position-visibility:anchors-visible]",
+].join(" ");
+
+/** A `?` button that opens an explanation. iOS before 18.3 ignores a tap outside it. */
+export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
+  const id = useId();
+  return (
+    // The scope ties each panel to its own button although every button shares the anchor name.
+    <div className="inline-flex shrink-0 pr-2 [anchor-scope:--frame-hint]">
+      <button
+        type="button"
+        aria-label={label}
+        popoverTarget={id}
+        // The ::after widens the tap target without growing the row.
+        className={`relative m-0 size-4 rounded-full border border-neutral-500 bg-transparent p-0 font-[inherit] text-xs leading-none text-neutral-400 [anchor-name:--frame-hint] after:absolute after:-inset-x-2 after:-inset-y-[5px] hover:border-neutral-300 hover:text-neutral-200 ${controlStyles.focus}`}
+      >
+        ?
+      </button>
+      <div id={id} popover="auto" className={panel}>
+        <button
+          type="button"
+          aria-label={closeLabel}
+          popoverTarget={id}
+          popoverTargetAction="hide"
+          className={`float-right -mt-1 -mr-1 ml-2 size-6 rounded border-0 bg-transparent p-0 text-base leading-none text-neutral-400 hover:text-neutral-200 ${controlStyles.focus}`}
+        >
+          ×
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/** `false` and `""` add no button, so a caller can write `cond && text`. */
+export const labelHint = (label: string, { hint, hintLabels }: HintedProps) =>
+  typeof hint === "boolean" ||
+  hint === undefined ||
+  hint === null ||
+  hint === "" ? null : (
+    <Hint
+      label={hintLabels?.open ?? `About ${label}`}
+      closeLabel={hintLabels?.close}
+    >
+      {hint}
+    </Hint>
+  );
+
+/** Keeps the rest of a label row clickable beside the hint button. */
+export const rowFill = (htmlFor: string) => (
+  // Pulled back over the row gap, which would otherwise be dead.
+  <label htmlFor={htmlFor} className="-ml-2 grow self-stretch pl-2" />
+);

@@ -36,13 +36,27 @@ The classes are Tailwind's default `neutral` and `sky` palette, so the look foll
 
 ## Parts
 
-| Part        | What it is                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| `Slider`    | Range input with a label and a formatted value; `shown` displays a value other than the track's |
-| `Toggle`    | Labelled checkbox                                                                               |
-| `Segmented` | `radiogroup` of buttons, generic over the option values                                         |
-| `Select`    | Labelled native select, generic over the option values; its accessible name is the label alone  |
-| `Section`   | Titled fold with a bordered top; `Disclosure` is the same fold without the border               |
+| Part        | What it is                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `Slider`    | Range input with a label and a formatted value; `shown` displays a value other than the track's                 |
+| `Hint`      | `?` button that opens an explanation on tap or click; a native popover, closed by its `×`, Esc or a tap outside |
+| `Toggle`    | Labelled checkbox                                                                                               |
+| `Segmented` | `radiogroup` of buttons, generic over the option values                                                         |
+| `Select`    | Labelled native select, generic over the option values; its accessible name is the label alone                  |
+| `Section`   | Titled fold with a bordered top; `Disclosure` is the same fold without the border                               |
+
+`Slider`, `Toggle`, `Segmented` and `Select` take `hint`, which puts a `Hint` after the label. `hintLabels={{ open, close }}` replaces the English accessible names (`About <label>`, `Close`); `Hint` itself takes `label` and `closeLabel`.
+
+```tsx
+<Toggle
+  label="Bloom"
+  hint="Glow around bright areas."
+  checked={bloom}
+  onChange={setBloom}
+/>
+```
+
+Where the browser lacks CSS anchor positioning (Safari before 26, for one), the explanation opens in the middle of the screen instead of beside the button. iOS before 18.3 does not close it on a tap outside, so use `×` there; browsers without the Popover API (Safari before 17) show the button but no explanation.
 
 `Section` and `Disclosure` are controlled (`open`, `onToggle`) and keep their children mounted when closed (`hidden`), so state inside a folded section survives. Where the open state is stored is the app's choice.
 

@@ -1,4 +1,5 @@
 export { Disclosure, type DisclosureProps } from "./components/disclosure";
+export { Hint, type HintProps } from "./components/hint";
 export { Section, type SectionProps } from "./components/section";
 export {
   Segmented,

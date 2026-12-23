@@ -1,13 +1,14 @@
 import { type KeyboardEvent, useState } from "react";
 
 import { controlStyles, labelStyle } from "../control-styles";
+import { type HintedProps, labelHint } from "./hint";
 
 export type SegmentedOption<T extends string> = {
   readonly value: T;
   readonly label: string;
 };
 
-export type SegmentedProps<T extends string> = {
+export type SegmentedProps<T extends string> = HintedProps & {
   readonly label: string;
   readonly value: T;
   readonly options: readonly SegmentedOption<T>[];
@@ -24,6 +25,8 @@ const arrowSteps: Readonly<Record<string, number | undefined>> = {
 
 export const Segmented = <T extends string>({
   label,
+  hint,
+  hintLabels,
   value,
   options,
   disabled,
@@ -67,7 +70,10 @@ export const Segmented = <T extends string>({
 
   return (
     <div className={labelStyle(disabled)}>
-      <span className="block">{label}</span>
+      <div className="flex items-center gap-2">
+        <span>{label}</span>
+        {labelHint(label, { hint, hintLabels })}
+      </div>
       <div
         role="radiogroup"
         aria-label={label}

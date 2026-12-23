@@ -1,6 +1,9 @@
-import { controlStyles, labelStyle } from "../control-styles";
+import { useId } from "react";
 
-export type SliderProps = {
+import { controlStyles, labelStyle } from "../control-styles";
+import { type HintedProps, labelHint, rowFill } from "./hint";
+
+export type SliderProps = HintedProps & {
   readonly label: string;
   readonly value: number;
   readonly min: number;
@@ -15,6 +18,8 @@ export type SliderProps = {
 
 export const Slider = ({
   label,
+  hint,
+  hintLabels,
   value,
   min,
   max,
@@ -23,23 +28,34 @@ export const Slider = ({
   onChange,
   disabled,
   shown = value,
-}: SliderProps) => (
-  <label className={`block ${labelStyle(disabled)}`}>
-    <span className="flex justify-between">
-      <span>{label}</span>
-      <span className={controlStyles.value}>{format(shown)}</span>
-    </span>
-    <input
-      type="range"
-      min={min}
-      max={max}
-      step={step}
-      value={value}
-      disabled={disabled}
-      onChange={(event) => {
-        onChange(Number(event.target.value));
-      }}
-      className={`m-0 mt-1 w-full ${controlStyles.accent}`}
-    />
-  </label>
-);
+}: SliderProps) => {
+  const id = useId();
+  return (
+    // Two labels rather than a wrapping one, which may not hold the hint's button.
+    <div className={labelStyle(disabled)}>
+      <div className="flex justify-between">
+        <div className="flex grow items-center gap-2">
+          <label htmlFor={id}>{label}</label>
+          {labelHint(label, { hint, hintLabels })}
+          {rowFill(id)}
+        </div>
+        <label htmlFor={id} className={`pl-2 ${controlStyles.value}`}>
+          {format(shown)}
+        </label>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => {
+          onChange(Number(event.target.value));
+        }}
+        className={`m-0 mt-1 w-full ${controlStyles.accent}`}
+      />
+    </div>
+  );
+};
