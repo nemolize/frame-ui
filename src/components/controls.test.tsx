@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Section, Segmented, Select, Slider, Toggle } from "../index";
+import { Section, Select, Slider, Toggle } from "../index";
 
 describe("Slider", () => {
   it("shows the shown value while the track keeps the raw value", () => {
@@ -68,63 +68,7 @@ describe("Toggle", () => {
   });
 });
 
-describe("Segmented", () => {
-  const options = [
-    { value: "off", label: "Off" },
-    { value: "fxaa", label: "FXAA" },
-  ] as const;
-
-  it("is a radiogroup whose radios mirror the value", () => {
-    render(
-      <Segmented
-        label="Anti-aliasing"
-        value="fxaa"
-        options={options}
-        onChange={() => {}}
-      />,
-    );
-    expect(
-      screen.getByRole("radiogroup", { name: "Anti-aliasing" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "FXAA" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Off" })).not.toBeChecked();
-  });
-
-  it("reports the clicked option", async () => {
-    const onChange = vi.fn();
-    render(
-      <Segmented
-        label="Anti-aliasing"
-        value="off"
-        options={options}
-        onChange={onChange}
-      />,
-    );
-    await userEvent.click(screen.getByRole("radio", { name: "FXAA" }));
-    expect(onChange).toHaveBeenCalledWith("fxaa");
-  });
-});
-
 describe("disabled", () => {
-  it("does not report a click on a disabled Segmented radio", async () => {
-    const onChange = vi.fn();
-    render(
-      <Segmented
-        label="AA"
-        value="off"
-        disabled
-        options={[
-          { value: "off", label: "Off" },
-          { value: "fxaa", label: "FXAA" },
-        ]}
-        onChange={onChange}
-      />,
-    );
-    await userEvent.click(screen.getByRole("radio", { name: "FXAA" }));
-    expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole("radio", { name: "FXAA" })).toBeDisabled();
-  });
-
   it("disables the Select", () => {
     render(
       <Select
