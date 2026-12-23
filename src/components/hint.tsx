@@ -37,7 +37,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
   const id = useId();
   return (
     // The scope ties each panel to its own button although every button shares the anchor name.
-    <div className="inline-flex shrink-0 [anchor-scope:--frame-hint]">
+    <div className="inline-flex shrink-0 pr-2 [anchor-scope:--frame-hint]">
       <button
         type="button"
         aria-label={label}
@@ -79,5 +79,6 @@ export const labelHint = (label: string, { hint, hintLabels }: HintedProps) =>
 
 /** Keeps the rest of a label row clickable beside the hint button. */
 export const rowFill = (htmlFor: string) => (
-  <label htmlFor={htmlFor} className="grow self-stretch" />
+  // Pulled back over the row gap, which would otherwise be dead.
+  <label htmlFor={htmlFor} className="-ml-2 grow self-stretch pl-2" />
 );

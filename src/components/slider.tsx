@@ -33,13 +33,13 @@ export const Slider = ({
   return (
     // Two labels rather than a wrapping one, which may not hold the hint's button.
     <div className={labelStyle(disabled)}>
-      <div className="flex justify-between gap-2">
+      <div className="flex justify-between">
         <div className="flex grow items-center gap-2">
           <label htmlFor={id}>{label}</label>
           {labelHint(label, { hint, hintLabels })}
           {rowFill(id)}
         </div>
-        <label htmlFor={id} className={controlStyles.value}>
+        <label htmlFor={id} className={`pl-2 ${controlStyles.value}`}>
           {format(shown)}
         </label>
       </div>

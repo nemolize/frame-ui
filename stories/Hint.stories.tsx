@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 
-import { Hint, Segmented, Select, Slider, Toggle } from "../src";
+import { Hint, Section, Segmented, Select, Slider, Toggle } from "../src";
 
 const meta = {
   title: "Forms/Hint",
@@ -30,7 +30,7 @@ const edgesOf = (element: Element) => {
 export const OnControls: Story = {
   render: () => (
     // Room on both sides, so the panel can centre on its button.
-    <div className="ml-40 space-y-2">
+    <div className="mt-2 ml-40 space-y-2">
       <Slider
         label="Exposure"
         hint="Each step doubles the brightness."
@@ -64,6 +64,19 @@ export const OnControls: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
+    // The rest of each label row still reaches its control.
+    for (const [name, control] of [
+      ["About Exposure", canvas.getByRole("slider")],
+      ["About Bloom", canvas.getByRole("checkbox")],
+      ["About Scene", canvas.getByRole("combobox")],
+    ] as const) {
+      const fill = canvas.getByRole("button", { name }).parentElement
+        ?.nextElementSibling;
+      if (!(fill instanceof HTMLLabelElement))
+        throw new Error(`no fill: ${name}`);
+      await expect(fill.control).toBe(control);
+      await expect(fill.getBoundingClientRect().width).toBeGreaterThan(0);
+    }
     for (const [name, text] of [
       ["About Exposure", "Each step doubles the brightness."],
       ["About Bloom", "Glow around bright areas."],
@@ -78,6 +91,11 @@ export const OnControls: Story = {
         "popover",
         "auto",
       );
+      // The tap target reaches 24px, past the 16px circle.
+      const circle = edgesOf(button);
+      for (const y of [circle.top - 3, circle.bottom + 3]) {
+        await expect(document.elementFromPoint(circle.centreX, y)).toBe(button);
+      }
       await userEvent.click(button);
       await expect(panel).toBeVisible();
       const from = edgesOf(button);
@@ -106,5 +124,102 @@ export const NearBottomEdge: Story = {
     await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(panel).not.toBeVisible());
+  },
+};
+
+/** The whole label row reaches its control when there is no hint. */
+export const RowsWithoutHint: Story = {
+  render: () => (
+    <div className="mt-2 space-y-2">
+      <Slider
+        label="Exposure"
+        value={1}
+        min={0}
+        max={4}
+        step={1}
+        format={String}
+        onChange={() => {}}
+      />
+      <Toggle label="Bloom" checked onChange={() => {}} />
+      <Select
+        label="Scene"
+        value="a"
+        options={[{ value: "a", label: "Alpha" }]}
+        onChange={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const text of ["Exposure", "Bloom", "Scene"]) {
+      const label = canvas.getByText(text, { selector: "label" });
+      const rect = label.getBoundingClientRect();
+      const row = label.closest(".space-y-2 > *")?.getBoundingClientRect();
+      if (!row) throw new Error(`no row: ${text}`);
+      const y = rect.top + Math.min(rect.height, 20) / 2;
+      const dead: number[] = [];
+      for (let x = rect.left + 1; x < row.right; x += 1) {
+        const hit = document.elementFromPoint(x, y)?.closest("label, input");
+        if (!hit) dead.push(Math.round(x));
+      }
+      await expect(dead).toEqual([]);
+    }
+  },
+};
+
+/** A wrapping label leaves room for the button's tap target. */
+export const NarrowPanel: Story = {
+  render: () => (
+    <div className="w-36 overflow-y-auto">
+      <Toggle
+        label="Temporal anti-aliasing strength"
+        hint="Blends frames."
+        checked
+        onChange={() => {}}
+      />
+      <Segmented
+        label="Temporal anti-aliasing filter"
+        hint="How samples are weighted."
+        value="off"
+        options={[{ value: "off", label: "Off" }]}
+        onChange={() => {}}
+      />
+      <Select
+        label="Temporal anti-aliasing quality"
+        hint="Samples per pixel."
+        value="a"
+        options={[{ value: "a", label: "Alpha" }]}
+        onChange={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const panel = canvas
+      .getByRole("checkbox")
+      .closest<HTMLElement>(".overflow-y-auto");
+    if (!panel) throw new Error("no panel");
+    await expect(panel.scrollWidth).toBe(panel.clientWidth);
+  },
+};
+
+/** As a `Section` action, at the panel's right edge. */
+export const SectionAction: Story = {
+  render: (args) => (
+    <div className="w-36 overflow-y-auto">
+      <Section
+        title="Lighting"
+        open
+        onToggle={() => {}}
+        action={<Hint {...args} />}
+      >
+        {null}
+      </Section>
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const panel = canvas
+      .getByRole("button", { name: args.label })
+      .closest<HTMLElement>(".overflow-y-auto");
+    if (!panel) throw new Error("no panel");
+    await expect(panel.scrollWidth).toBe(panel.clientWidth);
   },
 };
