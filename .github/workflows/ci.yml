@@ -24,6 +24,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: nemolize/actions/setup@v1.5.0
+      - name: Install the browser for the Storybook tests
+        run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm run verify
       - if: ${{ !cancelled() }}
         id: zizmor-version

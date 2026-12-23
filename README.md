@@ -54,6 +54,7 @@ Add a changeset (`pnpm run changeset`) and merge. The Release workflow then open
 
 ```sh
 pnpm install
+pnpm exec playwright install --only-shell chromium   # once, for the Storybook tests
 pnpm run verify   # lint, tests, build, package check, Storybook build
 pnpm run storybook
 ```
