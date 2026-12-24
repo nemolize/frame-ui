@@ -3,7 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Hint, Section, Select, Slider, Toggle } from "../index";
+import { controlStyles } from "../control-styles";
+import {
+  Disclosure,
+  Hint,
+  Section,
+  Segmented,
+  Select,
+  Slider,
+  Toggle,
+} from "../index";
 
 describe("Slider", () => {
   it("shows the shown value while the track keeps the raw value", () => {
@@ -190,6 +199,74 @@ describe("disabled", () => {
       />,
     );
     expect(screen.getByRole("combobox", { name: "Scene" })).toBeDisabled();
+  });
+});
+
+describe("shared styles", () => {
+  const slider = (disabled: boolean) => (
+    <Slider
+      label="Exposure"
+      value={1}
+      min={0}
+      max={4}
+      step={1}
+      format={(v) => v.toFixed(2)}
+      disabled={disabled}
+      onChange={() => {}}
+    />
+  );
+
+  it.each([
+    [false, controlStyles.value],
+    [true, controlStyles.valueDisabled],
+  ])("colours a Slider's value when disabled is %s", (disabled, style) => {
+    render(slider(disabled));
+    expect(screen.getByText("1.00")).toHaveClass(style, { exact: false });
+  });
+
+  it("gives every focusable element the shared focus outline", () => {
+    render(
+      <>
+        {slider(false)}
+        <Toggle label="Bloom" checked onChange={() => {}} />
+        <Select
+          label="Scene"
+          value="a"
+          options={[{ value: "a", label: "Alpha" }]}
+          onChange={() => {}}
+        />
+        <Segmented
+          label="Mode"
+          value="on"
+          options={[
+            { value: "on", label: "On" },
+            { value: "off", label: "Off" },
+          ]}
+          onChange={() => {}}
+        />
+        <Disclosure title="Display" open onToggle={() => {}}>
+          body
+        </Disclosure>
+        <Hint label="About">text</Hint>
+      </>,
+    );
+    for (const element of [
+      screen.getByRole("slider"),
+      screen.getByRole("checkbox"),
+      screen.getByRole("combobox"),
+      screen.getByRole("radio", { name: "Off" }),
+      screen.getByRole("button", { name: "Display" }),
+      screen.getByRole("button", { name: "About" }),
+      screen.getByRole("button", { name: "Close", hidden: true }),
+    ]) {
+      expect(element).toHaveClass(controlStyles.focus);
+    }
+    expect(screen.getByRole("radio", { name: "On" })).toHaveClass(
+      controlStyles.focusSelected,
+    );
+    expect(screen.getByRole("checkbox").className).not.toContain(
+      "outline-offset",
+    );
   });
 });
 

@@ -28,7 +28,7 @@ export const Select = <T extends string>({
   const id = useId();
   return (
     <div className={labelStyle(disabled)}>
-      <div className="flex items-center gap-2">
+      <div className={controlStyles.labelRow}>
         <label htmlFor={id}>{label}</label>
         {labelHint(label, { hint, hintLabels })}
         {rowFill(id)}
@@ -43,7 +43,7 @@ export const Select = <T extends string>({
           );
           if (selected !== undefined) onChange(selected.value);
         }}
-        className={`mt-1 ${controlStyles.field} ${controlStyles.focus} ${controlStyles.disabled} focus-visible:outline-offset-2`}
+        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.focus} ${controlStyles.disabled}`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

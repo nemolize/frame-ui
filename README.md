@@ -32,7 +32,7 @@ In an app without Tailwind, the rules sit in `@layer utilities`: an unlayered re
 
 The classes are Tailwind's default `neutral` and `sky` palette, so the look follows your theme.
 
-`controlStyles` exports the shared class strings (label, value, field, focus, selected) for controls of your own that should match.
+`controlStyles` exports the shared class strings (label, value, field, focus, selected, for example) for controls of your own that should match. The [design principles](https://github.com/nemolize/frame-ui/blob/main/docs/design-principles.md) say which sizes and spacing to use.
 
 ## Parts
 

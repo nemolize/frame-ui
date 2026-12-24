@@ -34,12 +34,15 @@ export const Slider = ({
     // Two labels rather than a wrapping one, which may not hold the hint's button.
     <div className={labelStyle(disabled)}>
       <div className="flex justify-between">
-        <div className="flex grow items-center gap-2">
+        <div className={`${controlStyles.labelRow} grow`}>
           <label htmlFor={id}>{label}</label>
           {labelHint(label, { hint, hintLabels })}
           {rowFill(id)}
         </div>
-        <label htmlFor={id} className={`pl-2 ${controlStyles.value}`}>
+        <label
+          htmlFor={id}
+          className={`pl-2 ${disabled === true ? controlStyles.valueDisabled : controlStyles.value}`}
+        >
           {format(shown)}
         </label>
       </div>
@@ -54,7 +57,7 @@ export const Slider = ({
         onChange={(event) => {
           onChange(Number(event.target.value));
         }}
-        className={`m-0 mt-1 w-full ${controlStyles.accent}`}
+        className={`m-0 w-full ${controlStyles.belowLabelRow} ${controlStyles.accent} ${controlStyles.focus}`}
       />
     </div>
   );
