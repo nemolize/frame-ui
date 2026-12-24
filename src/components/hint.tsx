@@ -34,6 +34,27 @@ const panel = [
   "supports-[anchor-scope:--frame-hint]:[position-visibility:anchors-visible]",
 ].join(" ");
 
+// Chromium 136, for one, subtracts a sideways scroll after the clamp, which CSS cannot undo.
+const realign = (panel: HTMLElement) => {
+  const button = panel.previousElementSibling?.getBoundingClientRect();
+  const { left, width } = panel.getBoundingClientRect();
+  // Without anchor positioning the panel stays in the middle of the screen.
+  if (!button || width === 0 || !CSS.supports("anchor-scope", "--frame-hint"))
+    return;
+  const last = document.documentElement.clientWidth - width - 4;
+  const centred = button.left + (button.width - width) / 2;
+  const shift = Math.max(4, Math.min(centred, last)) - left;
+  if (Math.abs(shift) >= 1) panel.style.translate = `${shift}px`;
+};
+
+const onToggle = ({ currentTarget }: React.ToggleEvent<HTMLDivElement>) => {
+  currentTarget.style.translate = "";
+  // Chromium 131 can send `toggle` before it has applied the scroll offset.
+  requestAnimationFrame(() => {
+    realign(currentTarget);
+  });
+};
+
 /** A `?` button that opens an explanation. iOS before 18.3 ignores a tap outside it. */
 export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
   const id = useId();
@@ -49,7 +70,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
       >
         ?
       </button>
-      <div id={id} popover="auto" className={panel}>
+      <div id={id} popover="auto" className={panel} onToggle={onToggle}>
         <button
           type="button"
           aria-label={closeLabel}

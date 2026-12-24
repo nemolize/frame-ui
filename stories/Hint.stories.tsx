@@ -144,6 +144,7 @@ export const NearSideEdges: Story = {
       const button = canvas.getByRole("button", { name: `${side} hint` });
       await userEvent.click(button);
       const panel = canvas.getByText(`${side} explanation.`);
+      await expect(panel).toBeVisible();
       const box = panel.getBoundingClientRect();
       await expect(box.left).toBeGreaterThanOrEqual(0);
       await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
