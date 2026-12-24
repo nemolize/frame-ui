@@ -70,14 +70,14 @@ export const Segmented = <T extends string>({
 
   return (
     <div className={labelStyle(disabled)}>
-      <div className="flex items-center gap-2">
+      <div className={controlStyles.labelRow}>
         <span>{label}</span>
         {labelHint(label, { hint, hintLabels })}
       </div>
       <div
         role="radiogroup"
         aria-label={label}
-        className="mt-1 flex flex-wrap overflow-hidden rounded border border-neutral-700"
+        className={`${controlStyles.stacked} flex flex-wrap overflow-hidden rounded border border-neutral-700`}
       >
         {options.map((option, index) => {
           const selected = option.value === value;

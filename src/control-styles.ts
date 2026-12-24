@@ -3,6 +3,10 @@ export const controlStyles = {
   label: "text-sm text-neutral-200",
   labelDisabled: "text-sm text-neutral-600",
   value: "font-mono text-neutral-400",
+  valueDisabled: "font-mono text-neutral-600",
+  labelRow: "flex items-center gap-2",
+  /** Between a label row and the control under it. */
+  stacked: "mt-1",
   accent: "accent-sky-400",
   field:
     "box-border w-full rounded border font-[inherit] border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200",

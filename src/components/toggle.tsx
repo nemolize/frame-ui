@@ -20,8 +20,8 @@ export const Toggle = ({
 }: ToggleProps) => {
   const id = useId();
   return (
-    <div className={`flex items-center gap-2 ${labelStyle(disabled)}`}>
-      <label className="flex items-center gap-2">
+    <div className={`${controlStyles.labelRow} ${labelStyle(disabled)}`}>
+      <label className={controlStyles.labelRow}>
         <input
           id={id}
           type="checkbox"
@@ -30,7 +30,7 @@ export const Toggle = ({
           onChange={(event) => {
             onChange(event.target.checked);
           }}
-          className={`m-0 size-4 ${controlStyles.accent}`}
+          className={`m-0 size-4 ${controlStyles.accent} ${controlStyles.focus}`}
         />
         {label}
       </label>

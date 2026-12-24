@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { controlStyles } from "../control-styles";
 import { Hint, Section, Select, Slider, Toggle } from "../index";
 
 describe("Slider", () => {
@@ -190,6 +191,55 @@ describe("disabled", () => {
       />,
     );
     expect(screen.getByRole("combobox", { name: "Scene" })).toBeDisabled();
+  });
+});
+
+describe("shared styles", () => {
+  it("dims a disabled Slider's value with its label", () => {
+    render(
+      <Slider
+        label="Exposure"
+        value={1}
+        min={0}
+        max={4}
+        step={1}
+        format={(v) => v.toFixed(2)}
+        disabled
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByText("1.00")).toHaveClass(controlStyles.valueDisabled);
+  });
+
+  it("gives every native control the shared focus outline", () => {
+    render(
+      <>
+        <Slider
+          label="Exposure"
+          value={1}
+          min={0}
+          max={4}
+          step={1}
+          format={String}
+          onChange={() => {}}
+        />
+        <Toggle label="Bloom" checked onChange={() => {}} />
+        <Select
+          label="Scene"
+          value="a"
+          options={[{ value: "a", label: "Alpha" }]}
+          onChange={() => {}}
+        />
+      </>,
+    );
+    for (const control of [
+      screen.getByRole("slider"),
+      screen.getByRole("checkbox"),
+      screen.getByRole("combobox"),
+    ]) {
+      expect(control).toHaveClass(controlStyles.focus);
+      expect(control.className).not.toContain("outline-offset");
+    }
   });
 });
 
