@@ -2,7 +2,7 @@
 
 How the parts are sized, spaced and coloured, so that a new part looks like the ones already here.
 
-`tests/design-scale.test.ts` lists the allowed classes for spacing, size, position, type, colour, border, outline, corners, shadow and opacity, and fails on any other of those in `src/`.
+`tests/design-scale.test.ts` lists the allowed classes for spacing, size, position, text size and line height, colour, border, outline, corners, shadow and opacity, and fails on any other of those in `src/`.
 Other properties are left to review.
 
 ## Where a value goes
@@ -41,7 +41,7 @@ Widen a small tap target with a pseudo-element rather than growing the row.
 
 - `text-sm`: labels and explanations.
 - `text-xs`: text inside a control, and section titles.
-- `text-base`: a symbol used as a button (`×`).
+- `text-base`: the `×` of a close button.
 
 ## Colour
 
