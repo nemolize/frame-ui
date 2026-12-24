@@ -43,7 +43,7 @@ export const Select = <T extends string>({
           );
           if (selected !== undefined) onChange(selected.value);
         }}
-        className={`${controlStyles.stacked} ${controlStyles.field} ${controlStyles.focus} ${controlStyles.disabled}`}
+        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.focus} ${controlStyles.disabled}`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

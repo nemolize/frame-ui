@@ -5,33 +5,44 @@ import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-// The scales in docs/design-principles.md; change both together.
-const spacing = ["0", "1", "2", "3"];
-// `0.5` saves width, so only horizontal padding and margin take it.
-const inlineSpacing = [...spacing, "0.5"];
+// The values in docs/design-principles.md; change both together.
+const allowed = new Set(
+  [
+    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 pt-3 pl-2 pr-2 ml-2 -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 space-y-2",
+    "inset-0 inset-auto -inset-x-2 basis-0",
+    "size-4 size-5 size-6 w-full h-fit min-w-0",
+    "text-xs text-sm text-base text-left leading-none",
+    "text-inherit text-white text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-500 text-neutral-600",
+    "bg-transparent bg-neutral-700 bg-neutral-800 bg-sky-500 accent-sky-400",
+    "border border-0 border-t border-neutral-300 border-neutral-500 border-neutral-700 border-neutral-800",
+    "outline-2 -outline-offset-2 outline-sky-400 outline-white",
+    "rounded rounded-full shadow-lg opacity-50",
+  ]
+    .join(" ")
+    .split(" "),
+);
+
 const exceptions: Readonly<Record<string, readonly string[]>> = {
-  "src/components/hint.tsx": ["-inset-y-[5px]", "max-h-[40dvh]"],
+  "src/components/disclosure.tsx": ["[font:inherit]"],
+  // Placing the panel and widening the `?` button's tap target.
+  "src/components/hint.tsx": [
+    "-inset-y-[5px]",
+    "max-h-[40dvh]",
+    "w-(--frame-hint-width)",
+    "[--frame-hint-width:min(18rem,90vw)]",
+    "[anchor-scope:--frame-hint]",
+    "[anchor-name:--frame-hint]",
+    "[position-anchor:--frame-hint]",
+    "[position-try-fallbacks:flip-block]",
+    "[position-visibility:anchors-visible]",
+    "top-[anchor(bottom)]",
+    "left-[clamp(0.25rem,anchor(center)-var(--frame-hint-width)/2,100%-var(--frame-hint-width)-0.25rem)]",
+  ],
 };
 
-const colored =
-  "(?:bg|text|border(?:-[xytrblse])?|outline|ring|accent|fill|stroke|shadow|decoration|caret|from|via|to)";
-
-const rules: readonly (readonly [RegExp, readonly string[]])[] = [
-  [/^-?[pm]x-(.+)$/, [...inlineSpacing, "auto"]],
-  [/^-?(?:p[ytrblse]?|gap(?:-[xy])?|space-[xy])-(.+)$/, spacing],
-  [/^-?m[ytrblse]?-(.+)$/, [...spacing, "auto"]],
-  [/^-?inset(?:-[xy])?-(.+)$/, [...spacing, "auto"]],
-  [/^size-(.+)$/, ["4", "5", "6"]],
-  // A fixed width or height is written as `size-*`.
-  [/^(?:(?:min|max)-)?[wh]-([1-9[].*)$/, []],
-  [
-    /^text-((?:\d*xs|sm|base|lg|\d*xl)(?:\/.+)?|\[(?:[\d.]|length:).*)$/,
-    ["xs", "sm", "base"],
-  ],
-  [/^rounded(?:-(.+))?$/, ["", "full"]],
-  [new RegExp(`^${colored}-([a-z]+)-\\d{2,3}(?:\\/.+)?$`), ["neutral", "sky"]],
-  [new RegExp(`^${colored}-(black(?:\\/.+)?|\\[(?:#|rgb|hsl|okl).*)$`), []],
-];
+/** Utilities that must be listed, however the value is spelled. */
+const checked =
+  /^(?:\[|-?(?:[pm](?:[xytrblse]|bs|be)?(?=-)|(?:min-|max-)?(?:block|inline)(?=-(?!(?:flex|block|grid|table)$))|caret|decoration|from|via|to|drop-shadow|gap|space|inset|top|right|bottom|left|start|end|translate|basis|indent|scroll-[pm][xytrblse]?|size|(?:min-|max-)?[wh]|text|leading|bg|border|divide|outline|ring|accent|fill|stroke|placeholder|shadow|opacity|rounded)(?:-|$))/;
 
 const utility = (token: string) => {
   let depth = 0;
@@ -47,11 +58,11 @@ const utility = (token: string) => {
 const offScale = (classes: string, path = "") =>
   classes.split(/\s+/).filter((token) => {
     const name = utility(token);
-    if (exceptions[path]?.includes(name)) return false;
-    return rules.some(([pattern, allowed]) => {
-      const match = pattern.exec(name);
-      return match !== null && !allowed.includes(match[1] ?? "");
-    });
+    return (
+      checked.test(name) &&
+      !allowed.has(name) &&
+      !exceptions[path]?.includes(name)
+    );
   });
 
 const stringLiterals = (path: string) => {
@@ -78,9 +89,12 @@ const sources = readdirSync("src", { recursive: true, encoding: "utf8" })
 describe("design scale", () => {
   it.each(
     [
-      "p-4 hover:gap-1.5 -mt-[3px] py-0.5 gap-y-0.5 size-7 w-7 h-[30px]",
-      "text-lg text-lg/6 text-[.9rem] text-[length:17px] rounded-md",
-      "bg-red-500 hover:bg-red-500/[.5] bg-black text-[#f00] -inset-y-[5px]",
+      "p-4 hover:gap-1.5 -mt-[3px] py-0.5 pl-0.5 size-7 w-7 w-0.5 h-px max-w-sm",
+      "text-lg text-lg/6 text-[.9rem] text-[calc(1rem+1px)] text-(length:--x)",
+      "bg-red-500 bg-[red] bg-(--x) divide-red-500 text-neutral-700 bg-black",
+      "top-5 translate-x-7 border-4 outline-4 rounded-md opacity-30 leading-loose",
+      "[padding:7px] -inset-y-[5px] caret-red-500 decoration-red-500 from-red-500 via-red-500",
+      "to-red-500 drop-shadow-lg block-8 max-inline-8 pbs-4 mbe-4",
     ]
       .join(" ")
       .split(" "),
@@ -88,10 +102,10 @@ describe("design scale", () => {
     expect(offScale(token)).toEqual([token]);
   });
 
-  it("accepts values on the scales", () => {
+  it("accepts listed values behind variants, and unchecked utilities", () => {
     expect(
       offScale(
-        "m-0 px-0.5 after:-inset-x-2 size-6 w-full text-xs rounded text-white border-neutral-700 outline-offset-2 [&[hidden]]:hidden! m-auto -rotate-90",
+        "after:-inset-x-2 hover:border-neutral-300 [&[hidden]]:hidden! flex inline-flex -rotate-90",
       ),
     ).toEqual([]);
   });

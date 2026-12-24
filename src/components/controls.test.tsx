@@ -4,7 +4,15 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { controlStyles } from "../control-styles";
-import { Hint, Section, Select, Slider, Toggle } from "../index";
+import {
+  Disclosure,
+  Hint,
+  Section,
+  Segmented,
+  Select,
+  Slider,
+  Toggle,
+} from "../index";
 
 describe("Slider", () => {
   it("shows the shown value while the track keeps the raw value", () => {
@@ -195,34 +203,31 @@ describe("disabled", () => {
 });
 
 describe("shared styles", () => {
-  it("dims a disabled Slider's value with its label", () => {
-    render(
-      <Slider
-        label="Exposure"
-        value={1}
-        min={0}
-        max={4}
-        step={1}
-        format={(v) => v.toFixed(2)}
-        disabled
-        onChange={() => {}}
-      />,
-    );
-    expect(screen.getByText("1.00")).toHaveClass(controlStyles.valueDisabled);
+  const slider = (disabled: boolean) => (
+    <Slider
+      label="Exposure"
+      value={1}
+      min={0}
+      max={4}
+      step={1}
+      format={(v) => v.toFixed(2)}
+      disabled={disabled}
+      onChange={() => {}}
+    />
+  );
+
+  it.each([
+    [false, controlStyles.value],
+    [true, controlStyles.valueDisabled],
+  ])("colours a Slider's value when disabled is %s", (disabled, style) => {
+    render(slider(disabled));
+    expect(screen.getByText("1.00")).toHaveClass(style, { exact: false });
   });
 
-  it("gives every native control the shared focus outline", () => {
+  it("gives every focusable element the shared focus outline", () => {
     render(
       <>
-        <Slider
-          label="Exposure"
-          value={1}
-          min={0}
-          max={4}
-          step={1}
-          format={String}
-          onChange={() => {}}
-        />
+        {slider(false)}
         <Toggle label="Bloom" checked onChange={() => {}} />
         <Select
           label="Scene"
@@ -230,16 +235,38 @@ describe("shared styles", () => {
           options={[{ value: "a", label: "Alpha" }]}
           onChange={() => {}}
         />
+        <Segmented
+          label="Mode"
+          value="on"
+          options={[
+            { value: "on", label: "On" },
+            { value: "off", label: "Off" },
+          ]}
+          onChange={() => {}}
+        />
+        <Disclosure title="Display" open onToggle={() => {}}>
+          body
+        </Disclosure>
+        <Hint label="About">text</Hint>
       </>,
     );
-    for (const control of [
+    for (const element of [
       screen.getByRole("slider"),
       screen.getByRole("checkbox"),
       screen.getByRole("combobox"),
+      screen.getByRole("radio", { name: "Off" }),
+      screen.getByRole("button", { name: "Display" }),
+      screen.getByRole("button", { name: "About" }),
+      screen.getByRole("button", { name: "Close", hidden: true }),
     ]) {
-      expect(control).toHaveClass(controlStyles.focus);
-      expect(control.className).not.toContain("outline-offset");
+      expect(element).toHaveClass(controlStyles.focus);
     }
+    expect(screen.getByRole("radio", { name: "On" })).toHaveClass(
+      controlStyles.focusSelected,
+    );
+    expect(screen.getByRole("checkbox").className).not.toContain(
+      "outline-offset",
+    );
   });
 });
 

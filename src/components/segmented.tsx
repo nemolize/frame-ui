@@ -77,7 +77,7 @@ export const Segmented = <T extends string>({
       <div
         role="radiogroup"
         aria-label={label}
-        className={`${controlStyles.stacked} flex flex-wrap overflow-hidden rounded border border-neutral-700`}
+        className={`${controlStyles.belowLabelRow} flex flex-wrap overflow-hidden rounded border border-neutral-700`}
       >
         {options.map((option, index) => {
           const selected = option.value === value;
@@ -104,7 +104,7 @@ export const Segmented = <T extends string>({
               // Inset, because the group clips whatever is drawn outside a button.
               className={`m-0 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs focus-visible:-outline-offset-2 ${controlStyles.disabled} ${
                 selected
-                  ? `${controlStyles.selected} focus-visible:outline-2 focus-visible:outline-white`
+                  ? `${controlStyles.selected} ${controlStyles.focusSelected}`
                   : `${controlStyles.unselected} ${controlStyles.focus}`
               }`}
             >

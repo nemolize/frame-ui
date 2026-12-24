@@ -57,7 +57,7 @@ export const Slider = ({
         onChange={(event) => {
           onChange(Number(event.target.value));
         }}
-        className={`m-0 w-full ${controlStyles.stacked} ${controlStyles.accent} ${controlStyles.focus}`}
+        className={`m-0 w-full ${controlStyles.belowLabelRow} ${controlStyles.accent} ${controlStyles.focus}`}
       />
     </div>
   );
