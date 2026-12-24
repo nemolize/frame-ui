@@ -22,7 +22,7 @@ export const Disclosure = ({
   const bodyId = useId();
   return (
     <>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 [&:has(+[hidden]:last-child)]:mb-0">
         <h2 className="m-0 min-w-0 grow text-xs font-semibold tracking-widest text-neutral-500 uppercase">
           <button
             type="button"

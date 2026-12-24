@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent } from "storybook/test";
 
-import { Section } from "../src";
+import { Disclosure, Section } from "../src";
 import { withArgState } from "./arg-state";
 import { DemoControls } from "./demo-controls";
 
@@ -55,6 +55,39 @@ export const Stacked: Story = {
     await expect(
       next.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
     ).toBe(PARENT_GAP_PX);
+  },
+};
+
+export const NestedClosed: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: (args) => (
+    <div className="flex flex-col" style={{ gap: PARENT_GAP_PX }}>
+      <Section {...args}>
+        <Disclosure title="Advanced" open={false} onToggle={args.onToggle}>
+          <DemoControls />
+        </Disclosure>
+      </Section>
+      <Section {...args} title="Output" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole("button", { name: "Advanced" });
+    const next = canvas.getByRole("region", { name: "Output" });
+    await expect(
+      next.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+    ).toBe(PARENT_GAP_PX);
+  },
+};
+
+export const ChildMargin: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { children: <div style={{ marginTop: 16 }}>Spaced</div> },
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole("button", { name: "Display" });
+    await expect(
+      canvas.getByText("Spaced").getBoundingClientRect().top -
+        title.getBoundingClientRect().bottom,
+    ).toBe(16);
   },
 };
 
