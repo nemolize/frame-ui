@@ -39,6 +39,25 @@ export const Closed: Story = {
   },
 };
 
+const PARENT_GAP_PX = 12;
+
+export const Stacked: Story = {
+  args: { open: false },
+  render: (args) => (
+    <div className="flex flex-col" style={{ gap: PARENT_GAP_PX }}>
+      <Section {...args} />
+      <Section {...args} title="Output" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole("button", { name: "Display" });
+    const next = canvas.getByRole("region", { name: "Output" });
+    await expect(
+      next.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+    ).toBe(PARENT_GAP_PX);
+  },
+};
+
 export const Interaction: Story = {
   play: async ({ args, canvas }) => {
     const header = canvas.getByRole("button", { name: "Display" });
