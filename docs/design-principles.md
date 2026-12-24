@@ -47,19 +47,20 @@ Widen a small tap target with a pseudo-element rather than growing the row.
 
 `neutral` for surfaces and text, `sky` for focus and selection, both from Tailwind's default palette so they follow the app's theme.
 
-| Role                                    | Value                         |
-| --------------------------------------- | ----------------------------- |
-| Labels, explanations, text in a control | `neutral-200`                 |
-| An unselected option                    | `neutral-300`                 |
-| Values and symbol buttons               | `neutral-400`, hover `200`    |
-| Section titles                          | `neutral-500`                 |
-| Disabled text                           | `neutral-600`                 |
-| Control and panel surface               | `bg-neutral-800`, hover `700` |
-| Frame of a control or panel             | `border-neutral-700`          |
-| Line between sections                   | `border-neutral-800`          |
-| `?` button ring                         | `neutral-500`, hover `300`    |
-| Focus and native accent                 | `sky-400`                     |
-| Selected fill                           | `sky-500` with white text     |
+| Role                                    | Value                                 |
+| --------------------------------------- | ------------------------------------- |
+| Labels, explanations, text in a control | `neutral-200`                         |
+| An unselected option                    | `neutral-300`, hover `bg-neutral-700` |
+| Values                                  | `neutral-400`                         |
+| Symbol buttons                          | `neutral-400`, hover `neutral-200`    |
+| Section titles                          | `neutral-500`                         |
+| Disabled text                           | `neutral-600`                         |
+| Control and panel surface               | `bg-neutral-800`                      |
+| Frame of a control or panel             | `border-neutral-700`                  |
+| Line between sections                   | `border-neutral-800`                  |
+| `?` button ring                         | `neutral-500`, hover `300`            |
+| Focus and native accent                 | `sky-400`                             |
+| Selected fill                           | `sky-500` with white text             |
 
 ## Corners
 
