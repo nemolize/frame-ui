@@ -127,6 +127,33 @@ export const NearBottomEdge: Story = {
   },
 };
 
+/** Stays on screen beside either side edge. */
+export const NearSideEdges: Story = {
+  render: () => (
+    <>
+      <div className="fixed top-1 left-1">
+        <Hint label="Left hint">Left explanation.</Hint>
+      </div>
+      <div className="fixed top-1 right-1">
+        <Hint label="Right hint">Right explanation.</Hint>
+      </div>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    for (const side of ["Left", "Right"]) {
+      const button = canvas.getByRole("button", { name: `${side} hint` });
+      await userEvent.click(button);
+      const panel = canvas.getByText(`${side} explanation.`);
+      await expect(panel).toBeVisible();
+      const box = panel.getBoundingClientRect();
+      await expect(box.left).toBeGreaterThanOrEqual(0);
+      await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+      await userEvent.click(button);
+      await waitFor(() => expect(panel).not.toBeVisible());
+    }
+  },
+};
+
 /** The whole label row reaches its control when there is no hint. */
 export const RowsWithoutHint: Story = {
   render: () => (

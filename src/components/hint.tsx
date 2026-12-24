@@ -22,15 +22,38 @@ export type HintedProps = {
 const panel = [
   // Without the Popover API nothing would ever hide the panel.
   "not-supports-[selector(:popover-open)]:hidden",
-  "fixed inset-0 m-auto box-border h-fit max-h-[40dvh] w-[min(18rem,90vw)] overflow-auto",
+  "fixed inset-0 m-auto box-border h-fit max-h-[40dvh] w-(--frame-hint-width) [--frame-hint-width:min(18rem,90vw)] overflow-auto",
   "rounded border border-neutral-700 bg-neutral-800 p-3 shadow-lg",
   "text-left font-normal tracking-normal whitespace-normal normal-case wrap-anywhere text-neutral-200 text-sm",
-  "supports-[anchor-scope:--frame-hint]:inset-auto supports-[anchor-scope:--frame-hint]:m-1",
+  "supports-[anchor-scope:--frame-hint]:inset-auto supports-[anchor-scope:--frame-hint]:mx-0 supports-[anchor-scope:--frame-hint]:my-1",
   "supports-[anchor-scope:--frame-hint]:[position-anchor:--frame-hint]",
-  "supports-[anchor-scope:--frame-hint]:[position-area:bottom]",
+  "supports-[anchor-scope:--frame-hint]:top-[anchor(bottom)]",
+  // Older Chromium, 136 for one, lets `anchor-center` run off the screen, so the centring is clamped here.
+  "supports-[anchor-scope:--frame-hint]:left-[clamp(0.25rem,anchor(center)-var(--frame-hint-width)/2,100%-var(--frame-hint-width)-0.25rem)]",
   "supports-[anchor-scope:--frame-hint]:[position-try-fallbacks:flip-block]",
   "supports-[anchor-scope:--frame-hint]:[position-visibility:anchors-visible]",
 ].join(" ");
+
+// Chromium 136, for one, subtracts a sideways scroll after the clamp, which CSS cannot undo.
+const realign = (panel: HTMLElement) => {
+  const button = panel.previousElementSibling?.getBoundingClientRect();
+  const { left, width } = panel.getBoundingClientRect();
+  // Without anchor positioning the panel stays in the middle of the screen.
+  if (!button || width === 0 || !CSS.supports("anchor-scope", "--frame-hint"))
+    return;
+  const last = document.documentElement.clientWidth - width - 4;
+  const centred = button.left + (button.width - width) / 2;
+  const shift = Math.max(4, Math.min(centred, last)) - left;
+  if (Math.abs(shift) >= 1) panel.style.translate = `${shift}px`;
+};
+
+const onToggle = ({ currentTarget }: React.ToggleEvent<HTMLDivElement>) => {
+  currentTarget.style.translate = "";
+  // Chromium 131 can send `toggle` before it has applied the scroll offset.
+  requestAnimationFrame(() => {
+    realign(currentTarget);
+  });
+};
 
 /** A `?` button that opens an explanation. iOS before 18.3 ignores a tap outside it. */
 export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
@@ -47,7 +70,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
       >
         ?
       </button>
-      <div id={id} popover="auto" className={panel}>
+      <div id={id} popover="auto" className={panel} onToggle={onToggle}>
         <button
           type="button"
           aria-label={closeLabel}

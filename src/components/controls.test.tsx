@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Section, Select, Slider, Toggle } from "../index";
+import { Hint, Section, Select, Slider, Toggle } from "../index";
 
 describe("Slider", () => {
   it("shows the shown value while the track keeps the raw value", () => {
@@ -123,6 +123,58 @@ describe("hint", () => {
     await userEvent.click(screen.getByRole("button", { name: "About Bloom" }));
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole("checkbox", { name: "Bloom" })).toBeInTheDocument();
+  });
+});
+
+describe("hint panel beside a side edge", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const open = (
+    buttonLeft: number,
+    left: number,
+    { view = 360, anchored = true } = {},
+  ) => {
+    vi.stubGlobal("CSS", { supports: () => anchored });
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      view,
+    );
+    render(<Hint label="About">Glow.</Hint>);
+    const button = screen.getByRole("button", { name: "About" });
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(buttonLeft, 0, 16, 16),
+    );
+    const panel = screen.getByText("Glow.");
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(left, 0, 288, 40),
+    );
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frames.push(frame),
+    );
+    fireEvent(panel, new Event("toggle"));
+    // The rects are only settled a frame after `toggle`.
+    expect(panel.style.translate).toBe("");
+    for (const frame of frames) frame(0);
+    return panel.style.translate;
+  };
+
+  it("is moved back on screen", () => {
+    expect(open(180, -132)).toBe("176px");
+  });
+
+  it("is moved back to a button in the middle of a wide screen", () => {
+    expect(open(600, 4, { view: 1280 })).toBe("460px");
+  });
+
+  it("stays where the stylesheet put it correctly", () => {
+    expect(open(340, 68)).toBe("");
+  });
+
+  it("stays centred without anchor positioning", () => {
+    expect(open(2, 36, { anchored: false })).toBe("");
   });
 });
 
