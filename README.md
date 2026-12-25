@@ -72,3 +72,7 @@ pnpm exec playwright install --only-shell chromium   # once, for the Storybook t
 pnpm run verify   # lint, tests, build, package check, Storybook build
 pnpm run storybook
 ```
+
+### Previews
+
+Each pull request's Storybook is uploaded to the `frame-ui-preview` Cloudflare Worker, and its URL is written into the PR description (`.github/workflows/preview.yml`). Fork and Renovate pull requests are skipped. The workflow reads `CLOUDFLARE_API_TOKEN` from the `preview` environment; that token is scoped to the preview Worker alone.

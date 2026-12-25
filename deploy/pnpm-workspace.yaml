@@ -1,0 +1,5 @@
+# A workspace of its own: listed in the root one, changesets stops seeing the published package.
+allowBuilds:
+  esbuild: false
+  sharp: false
+  workerd: false
