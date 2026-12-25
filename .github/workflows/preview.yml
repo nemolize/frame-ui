@@ -130,11 +130,7 @@ jobs:
         with:
           sparse-checkout: |
             mise.toml
-            package.json
-            pnpm-workspace.yaml
-            pnpm-lock.yaml
-            deploy/package.json
-            deploy/cloudflare.config.ts
+            deploy
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -161,7 +157,12 @@ jobs:
           npm install --global --ignore-scripts "pnpm@${want_pnpm}"
 
       - name: Install cf before the token is in scope
-        run: pnpm install --frozen-lockfile --ignore-scripts --filter deploy
+        run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: deploy
+
+      - name: Type-check the config
+        run: ./node_modules/.bin/tsc
+        working-directory: deploy
 
       - name: Upload the preview version
         env:
