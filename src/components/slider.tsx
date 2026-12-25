@@ -2,7 +2,7 @@ import { useId } from "react";
 
 import { controlStyles, labelStyle, valueStyle } from "../control-styles";
 import { type HintedProps, labelHint, rowFill } from "./hint";
-import { isChanged, labelReset, type ResettableProps } from "./reset";
+import { isChanged, labelReset, resetRow, type ResettableProps } from "./reset";
 
 export type SliderProps = HintedProps &
   ResettableProps<number> & {
@@ -39,7 +39,9 @@ export const Slider = ({
     // Two labels rather than a wrapping one, which may not hold the hint's button.
     <div className={labelStyle(disabled, changed)}>
       <div className="flex justify-between">
-        <div className={`${controlStyles.labelRow} grow`}>
+        <div
+          className={`${controlStyles.labelRow} grow ${resetRow(defaultValue)}`}
+        >
           <label htmlFor={id}>{label}</label>
           {labelHint(label, { hint, hintLabels })}
           {labelReset(label, {
