@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn } from "storybook/test";
+import { expect, fireEvent, fn, userEvent } from "storybook/test";
 
 import { Slider } from "../src";
 import { withArgState } from "./arg-state";
@@ -56,5 +56,22 @@ export const Interaction: Story = {
     await fireEvent.change(slider, { target: { value: "2" } });
     await expect(args.onChange).toHaveBeenLastCalledWith(2);
     await expect(slider).toHaveValue("2");
+  },
+};
+
+export const Resettable: Story = {
+  args: { defaultValue: 1 },
+  play: async ({ args, canvas }) => {
+    const control = canvas.getByRole("slider");
+    await fireEvent.change(control, { target: { value: "2.5" } });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reset Exposure" }),
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith(1);
+    await expect(control).toHaveValue("1");
+    await expect(control).toHaveFocus();
+    await expect(
+      canvas.queryByRole("button", { name: "Reset Exposure" }),
+    ).not.toBeInTheDocument();
   },
 };

@@ -30,7 +30,7 @@ Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default r
 
 | Where                   | Value    |
 | ----------------------- | -------- |
-| Checkbox and `?` button | `size-4` |
+| Checkbox, `?` and `↺`   | `size-4` |
 | Fold chevron            | `size-5` |
 | Close button of a panel | `size-6` |
 
@@ -45,13 +45,14 @@ Widen a small tap target with a pseudo-element rather than growing the row.
 
 ## Colour
 
-`neutral` for surfaces and text, `sky` for focus and selection, both from Tailwind's default palette so they follow the app's theme.
+`neutral` for surfaces and text, `sky` for focus and selection, `amber` for a value away from its default, all from Tailwind's default palette so they follow the app's theme.
 
 | Role                                    | Value                                 |
 | --------------------------------------- | ------------------------------------- |
 | Labels, explanations, text in a control | `neutral-200`                         |
 | An unselected option                    | `neutral-300`, hover `bg-neutral-700` |
 | Values                                  | `neutral-400`                         |
+| Label and value away from the default   | `amber-400`                           |
 | Symbol buttons                          | `neutral-400`, hover `neutral-200`    |
 | Section titles                          | `neutral-500`                         |
 | Disabled text                           | `neutral-600`                         |
@@ -71,6 +72,12 @@ Widen a small tap target with a pseudo-element rather than growing the row.
 - Focus: `controlStyles.focus` on every focusable element. Draw it inside (`-outline-offset-2`) only where a parent would clip it. On a selected fill (`controlStyles.selected`), where sky would not show, use `controlStyles.focusSelected`.
   A checkbox keeps the browser's own 2px offset: with none, the sky outline is lost against the sky check.
 - Disabled: the label and a value shown beside it turn `neutral-600`. A drawn control keeps its own text colour and adds `controlStyles.disabled`, which fades it whole; a native checkbox or range keeps the browser's disabled look.
+
+## Default values
+
+A part given `defaultValue` turns its label (and a `Slider`'s value) `amber-400` while the value differs, and shows `↺` after the label and `?`.
+The button is `invisible` otherwise, so the row does not shift.
+A disabled part keeps its disabled colour and hides the button.
 
 ## Exceptions
 

@@ -66,7 +66,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
         aria-label={label}
         popoverTarget={id}
         // The ::after widens the tap target without growing the row.
-        className={`relative m-0 size-4 rounded-full border border-neutral-500 bg-transparent p-0 font-[inherit] text-xs leading-none text-neutral-400 [anchor-name:--frame-hint] after:absolute after:-inset-x-2 after:-inset-y-[5px] hover:border-neutral-300 hover:text-neutral-200 ${controlStyles.focus}`}
+        className={`relative m-0 size-4 rounded-full border border-neutral-500 bg-transparent p-0 font-[inherit] text-xs leading-none [anchor-name:--frame-hint] after:absolute after:-inset-x-2 after:-inset-y-[5px] hover:border-neutral-300 ${controlStyles.symbol} ${controlStyles.focus}`}
       >
         ?
       </button>
@@ -76,7 +76,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
           aria-label={closeLabel}
           popoverTarget={id}
           popoverTargetAction="hide"
-          className={`float-right -mt-1 -mr-1 ml-2 size-6 rounded border-0 bg-transparent p-0 text-base leading-none text-neutral-400 hover:text-neutral-200 ${controlStyles.focus}`}
+          className={`float-right -mt-1 -mr-1 ml-2 size-6 rounded border-0 bg-transparent p-0 text-base leading-none ${controlStyles.symbol} ${controlStyles.focus}`}
         >
           ×
         </button>

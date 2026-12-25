@@ -154,23 +154,25 @@ export const NearSideEdges: Story = {
   },
 };
 
-/** The whole label row reaches its control when there is no hint. */
+/** The whole label row reaches its control when there is no hint, hidden reset button included. */
 export const RowsWithoutHint: Story = {
   render: () => (
     <div className="mt-2 space-y-2">
       <Slider
         label="Exposure"
         value={1}
+        defaultValue={1}
         min={0}
         max={4}
         step={1}
         format={String}
         onChange={() => {}}
       />
-      <Toggle label="Bloom" checked onChange={() => {}} />
+      <Toggle label="Bloom" checked defaultValue onChange={() => {}} />
       <Select
         label="Scene"
         value="a"
+        defaultValue="a"
         options={[{ value: "a", label: "Alpha" }]}
         onChange={() => {}}
       />

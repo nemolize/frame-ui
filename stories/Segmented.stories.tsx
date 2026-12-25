@@ -47,3 +47,20 @@ export const Interaction: Story = {
     await expect(off).toBeChecked();
   },
 };
+
+export const Resettable: Story = {
+  args: { defaultValue: "fxaa" },
+  play: async ({ args, canvas }) => {
+    await userEvent.click(canvas.getByRole("radio", { name: "SMAA" }));
+    const control = canvas.getByRole("radio", { name: "FXAA" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reset Anti-aliasing" }),
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith("fxaa");
+    await expect(control).toBeChecked();
+    await expect(control).toHaveFocus();
+    await expect(
+      canvas.queryByRole("button", { name: "Reset Anti-aliasing" }),
+    ).not.toBeInTheDocument();
+  },
+};

@@ -1,25 +1,29 @@
 import { useId } from "react";
 
-import { controlStyles, labelStyle } from "../control-styles";
+import { controlStyles, labelStyle, valueStyle } from "../control-styles";
 import { type HintedProps, labelHint, rowFill } from "./hint";
+import { isChanged, labelReset, type ResettableProps } from "./reset";
 
-export type SliderProps = HintedProps & {
-  readonly label: string;
-  readonly value: number;
-  readonly min: number;
-  readonly max: number;
-  readonly step: number | "any";
-  readonly format: (value: number) => string;
-  readonly onChange: (value: number) => void;
-  readonly disabled?: boolean;
-  /** Defaults to `value`. */
-  readonly shown?: number;
-};
+export type SliderProps = HintedProps &
+  ResettableProps<number> & {
+    readonly label: string;
+    readonly value: number;
+    readonly min: number;
+    readonly max: number;
+    readonly step: number | "any";
+    readonly format: (value: number) => string;
+    readonly onChange: (value: number) => void;
+    readonly disabled?: boolean;
+    /** Defaults to `value`. */
+    readonly shown?: number;
+  };
 
 export const Slider = ({
   label,
   hint,
   hintLabels,
+  defaultValue,
+  resetLabel,
   value,
   min,
   max,
@@ -30,19 +34,26 @@ export const Slider = ({
   shown = value,
 }: SliderProps) => {
   const id = useId();
+  const changed = isChanged(value, defaultValue);
   return (
     // Two labels rather than a wrapping one, which may not hold the hint's button.
-    <div className={labelStyle(disabled)}>
+    <div className={labelStyle(disabled, changed)}>
       <div className="flex justify-between">
         <div className={`${controlStyles.labelRow} grow`}>
           <label htmlFor={id}>{label}</label>
           {labelHint(label, { hint, hintLabels })}
+          {labelReset(label, {
+            value,
+            defaultValue,
+            resetLabel,
+            disabled,
+            onChange,
+            htmlFor: id,
+            focus: () => document.getElementById(id)?.focus(),
+          })}
           {rowFill(id)}
         </div>
-        <label
-          htmlFor={id}
-          className={`pl-2 ${disabled === true ? controlStyles.valueDisabled : controlStyles.value}`}
-        >
+        <label htmlFor={id} className={`pl-2 ${valueStyle(disabled, changed)}`}>
           {format(shown)}
         </label>
       </div>
