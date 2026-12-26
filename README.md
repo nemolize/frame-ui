@@ -30,7 +30,7 @@ Do not import `styles.css`: it would repeat Tailwind's utilities in a second sty
 
 In an app without Tailwind, the rules sit in `@layer utilities`: an unlayered reset of your own (normalize.css and the like) beats them, so put it in a lower layer.
 
-The classes are Tailwind's default `neutral` and `sky` palette, so the look follows your theme.
+The classes are Tailwind's default `neutral`, `sky` and `amber` palettes, so the look follows your theme.
 
 `controlStyles` exports the shared class strings (label, value, field, focus, selected, for example) for controls of your own that should match. The [design principles](https://github.com/nemolize/frame-ui/blob/main/docs/design-principles.md) say which sizes and spacing to use.
 
@@ -57,6 +57,21 @@ The classes are Tailwind's default `neutral` and `sky` palette, so the look foll
 ```
 
 Where the browser lacks CSS anchor positioning (Safari before 26, for one), the explanation opens in the middle of the screen instead of beside the button. iOS before 18.3 does not close it on a tap outside, so use `×` there; browsers without the Popover API (Safari before 17) show the button but no explanation.
+
+`Slider`, `Toggle`, `Segmented` and `Select` also take `defaultValue`. While the value differs from it, the label (and a `Slider`'s value) changes colour and a `↺` button calls `onChange(defaultValue)`; a disabled part shows neither. The comparison is exact (`!==`), so a `Slider` value that only formats like the default still counts as changed. Unlike React's `defaultValue`, it is not an initial value: the part stays controlled. `resetLabel` replaces the button's English accessible name (`Reset <label>`).
+
+```tsx
+<Slider
+  label="Exposure"
+  value={exposure}
+  defaultValue={1}
+  min={0}
+  max={4}
+  step={0.1}
+  format={(v) => v.toFixed(1)}
+  onChange={setExposure}
+/>
+```
 
 `Section` and `Disclosure` are controlled (`open`, `onToggle`) and keep their children mounted when closed (`hidden`), so state inside a folded section survives. Where the open state is stored is the app's choice.
 

@@ -154,23 +154,25 @@ export const NearSideEdges: Story = {
   },
 };
 
-/** The whole label row reaches its control when there is no hint. */
+/** The whole label row reaches its control when there is no hint, hidden reset button included. */
 export const RowsWithoutHint: Story = {
   render: () => (
     <div className="mt-2 space-y-2">
       <Slider
         label="Exposure"
         value={1}
+        defaultValue={1}
         min={0}
         max={4}
         step={1}
         format={String}
         onChange={() => {}}
       />
-      <Toggle label="Bloom" checked onChange={() => {}} />
+      <Toggle label="Bloom" checked defaultValue onChange={() => {}} />
       <Select
         label="Scene"
         value="a"
+        defaultValue="a"
         options={[{ value: "a", label: "Alpha" }]}
         onChange={() => {}}
       />
@@ -197,16 +199,29 @@ export const RowsWithoutHint: Story = {
 export const NarrowPanel: Story = {
   render: () => (
     <div className="w-36 overflow-y-auto">
+      <Slider
+        label="Temporal anti-aliasing sharpness"
+        hint="Edge contrast."
+        value={1}
+        defaultValue={1}
+        min={0}
+        max={4}
+        step={1}
+        format={String}
+        onChange={() => {}}
+      />
       <Toggle
         label="Temporal anti-aliasing strength"
         hint="Blends frames."
         checked
+        defaultValue
         onChange={() => {}}
       />
       <Segmented
         label="Temporal anti-aliasing filter"
         hint="How samples are weighted."
         value="off"
+        defaultValue="off"
         options={[{ value: "off", label: "Off" }]}
         onChange={() => {}}
       />
@@ -214,6 +229,7 @@ export const NarrowPanel: Story = {
         label="Temporal anti-aliasing quality"
         hint="Samples per pixel."
         value="a"
+        defaultValue="a"
         options={[{ value: "a", label: "Alpha" }]}
         onChange={() => {}}
       />
@@ -225,6 +241,48 @@ export const NarrowPanel: Story = {
       .closest<HTMLElement>(".overflow-y-auto");
     if (!panel) throw new Error("no panel");
     await expect(panel.scrollWidth).toBe(panel.clientWidth);
+  },
+};
+
+/** A value with a space wraps before the label breaks inside a word. */
+export const WholeWordLabel: Story = {
+  render: () => (
+    <div className="w-32">
+      <Slider
+        label="Exposure"
+        value={1}
+        defaultValue={1}
+        min={0}
+        max={4}
+        step={1}
+        format={(v) => `${v.toFixed(2)} EV`}
+        onChange={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const label = canvas.getByText("Exposure", { selector: "label" });
+    await expect(label.getClientRects()[0]?.height).toBeLessThan(30);
+  },
+};
+
+/** At every width a row is 20px label lines, plus 16px when the button drops below them. */
+export const WrappedRowHeight: Story = {
+  render: () => (
+    <div data-testid="panel">
+      <Toggle label="Depth of field" checked defaultValue onChange={() => {}} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const panel = canvas.getByTestId("panel");
+    const heights = new Set<number | undefined>();
+    for (let width = 100; width <= 200; width += 1) {
+      panel.style.width = `${width}px`;
+      heights.add(panel.firstElementChild?.getBoundingClientRect().height);
+    }
+    await expect(
+      [...heights].filter((h) => ![0, 16].includes((h ?? 0) % 20)),
+    ).toEqual([]);
   },
 };
 

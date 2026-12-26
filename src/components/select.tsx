@@ -2,35 +2,49 @@ import { useId } from "react";
 
 import { controlStyles, labelStyle } from "../control-styles";
 import { type HintedProps, labelHint, rowFill } from "./hint";
+import { isChanged, labelReset, type ResettableProps } from "./reset";
 
 export type SelectOption<T extends string> = {
   readonly value: T;
   readonly label: string;
 };
 
-export type SelectProps<T extends string> = HintedProps & {
-  readonly label: string;
-  readonly disabled?: boolean;
-  readonly value: T;
-  readonly options: readonly SelectOption<T>[];
-  readonly onChange: (value: T) => void;
-};
+export type SelectProps<T extends string> = HintedProps &
+  ResettableProps<NoInfer<T>> & {
+    readonly label: string;
+    readonly disabled?: boolean;
+    readonly value: T;
+    readonly options: readonly SelectOption<T>[];
+    readonly onChange: (value: T) => void;
+  };
 
 export const Select = <T extends string>({
   label,
   hint,
   hintLabels,
+  defaultValue,
+  resetLabel,
   disabled,
   value,
   options,
   onChange,
 }: SelectProps<T>) => {
   const id = useId();
+  const changed = isChanged(value, defaultValue);
   return (
-    <div className={labelStyle(disabled)}>
+    <div className={labelStyle(disabled, changed)}>
       <div className={controlStyles.labelRow}>
         <label htmlFor={id}>{label}</label>
         {labelHint(label, { hint, hintLabels })}
+        {labelReset(label, {
+          value,
+          defaultValue,
+          resetLabel,
+          disabled,
+          onChange,
+          htmlFor: id,
+          focus: () => document.getElementById(id)?.focus(),
+        })}
         {rowFill(id)}
       </div>
       <select

@@ -1,20 +1,22 @@
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useId, useState } from "react";
 
 import { controlStyles, labelStyle } from "../control-styles";
 import { type HintedProps, labelHint } from "./hint";
+import { isChanged, labelReset, type ResettableProps } from "./reset";
 
 export type SegmentedOption<T extends string> = {
   readonly value: T;
   readonly label: string;
 };
 
-export type SegmentedProps<T extends string> = HintedProps & {
-  readonly label: string;
-  readonly value: T;
-  readonly options: readonly SegmentedOption<T>[];
-  readonly disabled?: boolean;
-  readonly onChange: (value: T) => void;
-};
+export type SegmentedProps<T extends string> = HintedProps &
+  ResettableProps<NoInfer<T>> & {
+    readonly label: string;
+    readonly value: T;
+    readonly options: readonly SegmentedOption<T>[];
+    readonly disabled?: boolean;
+    readonly onChange: (value: T) => void;
+  };
 
 const arrowSteps: Readonly<Record<string, number | undefined>> = {
   ArrowRight: 1,
@@ -27,6 +29,8 @@ export const Segmented = <T extends string>({
   label,
   hint,
   hintLabels,
+  defaultValue,
+  resetLabel,
   value,
   options,
   disabled,
@@ -37,6 +41,8 @@ export const Segmented = <T extends string>({
   const focusedIndex = options.findIndex((option) => option.value === focused);
   // A removed button fires no blur.
   if (focused !== null && focusedIndex < 0) setFocused(null);
+  const groupId = useId();
+  const changed = isChanged(value, defaultValue);
   const tabStop =
     focusedIndex >= 0
       ? focusedIndex
@@ -69,12 +75,27 @@ export const Segmented = <T extends string>({
   };
 
   return (
-    <div className={labelStyle(disabled)}>
+    <div className={labelStyle(disabled, changed)}>
       <div className={controlStyles.labelRow}>
         <span>{label}</span>
         {labelHint(label, { hint, hintLabels })}
+        {labelReset(label, {
+          value,
+          defaultValue,
+          resetLabel,
+          disabled,
+          onChange,
+          focus: () => {
+            const index = options.findIndex((o) => o.value === defaultValue);
+            // An unlisted default leaves focus on the first option, the tab stop.
+            const button =
+              document.getElementById(groupId)?.children[Math.max(0, index)];
+            if (button instanceof HTMLButtonElement) button.focus();
+          },
+        })}
       </div>
       <div
+        id={groupId}
         role="radiogroup"
         aria-label={label}
         className={`${controlStyles.belowLabelRow} flex flex-wrap overflow-hidden rounded border border-neutral-700`}

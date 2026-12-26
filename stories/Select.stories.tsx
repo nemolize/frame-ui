@@ -43,3 +43,18 @@ export const Interaction: Story = {
     await expect(select).toHaveValue("a");
   },
 };
+
+export const Resettable: Story = {
+  args: { defaultValue: "a" },
+  play: async ({ args, canvas }) => {
+    const control = canvas.getByRole("combobox");
+    await userEvent.selectOptions(control, "b");
+    await userEvent.click(canvas.getByRole("button", { name: "Reset Scene" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith("a");
+    await expect(control).toHaveValue("a");
+    await expect(control).toHaveFocus();
+    await expect(
+      canvas.queryByRole("button", { name: "Reset Scene" }),
+    ).not.toBeInTheDocument();
+  },
+};

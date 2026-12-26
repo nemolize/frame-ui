@@ -39,3 +39,20 @@ export const Interaction: Story = {
     await expect(checkbox).toBeChecked();
   },
 };
+
+export const Resettable: Story = {
+  args: { defaultValue: true },
+  play: async ({ args, canvas }) => {
+    const control = canvas.getByRole("checkbox");
+    await userEvent.click(control);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reset Joysticks" }),
+    );
+    await expect(args.onChange).toHaveBeenLastCalledWith(true);
+    await expect(control).toBeChecked();
+    await expect(control).toHaveFocus();
+    await expect(
+      canvas.queryByRole("button", { name: "Reset Joysticks" }),
+    ).not.toBeInTheDocument();
+  },
+};
