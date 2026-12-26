@@ -1,5 +1,19 @@
 # @nemolize/frame-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- [#19](https://github.com/nemolize/frame-ui/pull/19) [`86b2efa`](https://github.com/nemolize/frame-ui/commit/86b2efaac3eb447c4cbd1f33735b3d1a7abc6e37) - Show the same sky focus outline on `Slider`, `Toggle` and `Select`, and dim a disabled `Slider`'s value together with its label. `controlStyles` gains `valueDisabled`, `labelRow`, `belowLabelRow` and `focusSelected`.
+
+- [#20](https://github.com/nemolize/frame-ui/pull/20) [`0c62f24`](https://github.com/nemolize/frame-ui/commit/0c62f24216a2208fb2b2cd508775e77686389445) - `Slider`, `Toggle`, `Segmented` and `Select` take `defaultValue`. While the value differs, the label (and a `Slider`'s value) turns amber and a `↺` button restores the default; `resetLabel` renames it. `controlStyles` gains `labelChanged`, `valueChanged` and `symbol`.
+
+### Patch Changes
+
+- [#18](https://github.com/nemolize/frame-ui/pull/18) [`c7cf155`](https://github.com/nemolize/frame-ui/commit/c7cf155fd9d15a71e3ce3359941c416397075503) - Remove the extra space below the title of a closed `Section`, and of a closed `Disclosure` that comes last in a `space-y-*` stack. Space between sections is still your container's gap; it matches the 12px above a title when that gap is 12px.
+
+- [#16](https://github.com/nemolize/frame-ui/pull/16) [`6fcb1ee`](https://github.com/nemolize/frame-ui/commit/6fcb1ee31aa372456f85c4bee879d83737674a07) - Keep the `Hint` panel on screen beside a side edge, and in a sideways-scrolled container, in older Chromium (131 and 136, for example).
+
 ## 0.2.0
 
 ### Minor Changes
