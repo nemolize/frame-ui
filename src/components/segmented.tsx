@@ -42,6 +42,7 @@ export const Segmented = <T extends string>({
   // A removed button fires no blur.
   if (focused !== null && focusedIndex < 0) setFocused(null);
   const groupId = useId();
+  const labelId = useId();
   const changed = isChanged(value, defaultValue);
   const tabStop =
     focusedIndex >= 0
@@ -76,8 +77,8 @@ export const Segmented = <T extends string>({
 
   return (
     <div className={labelStyle(disabled, changed)}>
-      <div className={controlStyles.labelRow}>
-        <span>{label}</span>
+      <div className={`${controlStyles.labelRow} ${controlStyles.wrapRow}`}>
+        <span id={labelId}>{label}</span>
         {labelHint(label, { hint, hintLabels })}
         {labelReset(label, {
           value,
@@ -97,8 +98,9 @@ export const Segmented = <T extends string>({
       <div
         id={groupId}
         role="radiogroup"
-        aria-label={label}
-        className={`${controlStyles.belowLabelRow} flex flex-wrap overflow-hidden rounded border border-neutral-700`}
+        aria-labelledby={labelId}
+        aria-disabled={disabled}
+        className={`${controlStyles.belowLabelRow} flex flex-wrap overflow-hidden rounded border border-neutral-500`}
       >
         {options.map((option, index) => {
           const selected = option.value === value;
@@ -123,13 +125,16 @@ export const Segmented = <T extends string>({
                 moveByArrow(event, index);
               }}
               // Inset, because the group clips whatever is drawn outside a button.
-              className={`m-0 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs focus-visible:-outline-offset-2 ${controlStyles.disabled} ${
+              className={`m-0 min-h-[max(2.75rem,44px)] grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs focus-visible:-outline-offset-2 ${controlStyles.disabled} ${
                 selected
                   ? `${controlStyles.selected} ${controlStyles.focusSelected}`
                   : `${controlStyles.unselected} ${controlStyles.focus}`
               }`}
             >
-              {option.label}
+              {/* The button keeps its content-sized minimum, which a `min-w-*` on it would replace. */}
+              <span className="inline-block min-w-[max(2.5rem,44px-0.25rem)]">
+                {option.label}
+              </span>
             </button>
           );
         })}

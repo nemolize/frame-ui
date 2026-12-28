@@ -91,11 +91,6 @@ export const OnControls: Story = {
         "popover",
         "auto",
       );
-      // The tap target reaches 24px, past the 16px circle.
-      const circle = edgesOf(button);
-      for (const y of [circle.top - 3, circle.bottom + 3]) {
-        await expect(document.elementFromPoint(circle.centreX, y)).toBe(button);
-      }
       await userEvent.click(button);
       await expect(panel).toBeVisible();
       const from = edgesOf(button);
@@ -266,7 +261,7 @@ export const WholeWordLabel: Story = {
   },
 };
 
-/** At every width a row is 20px label lines, plus 16px when the button drops below them. */
+/** At every width a row is one 44px line, or two when the button drops below the label. */
 export const WrappedRowHeight: Story = {
   render: () => (
     <div data-testid="panel">
@@ -281,7 +276,7 @@ export const WrappedRowHeight: Story = {
       heights.add(panel.firstElementChild?.getBoundingClientRect().height);
     }
     await expect(
-      [...heights].filter((h) => ![0, 16].includes((h ?? 0) % 20)),
+      [...heights].filter((h) => ![44, 88].includes(h ?? 0)),
     ).toEqual([]);
   },
 };

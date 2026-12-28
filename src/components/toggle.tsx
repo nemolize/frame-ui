@@ -2,7 +2,7 @@ import { useId } from "react";
 
 import { controlStyles, labelStyle } from "../control-styles";
 import { type HintedProps, labelHint, rowFill } from "./hint";
-import { isChanged, labelReset, resetRow, type ResettableProps } from "./reset";
+import { isChanged, labelReset, type ResettableProps } from "./reset";
 
 export type ToggleProps = HintedProps &
   ResettableProps<boolean> & {
@@ -26,9 +26,11 @@ export const Toggle = ({
   const changed = isChanged(checked, defaultValue);
   return (
     <div
-      className={`${controlStyles.labelRow} ${labelStyle(disabled, changed)} ${resetRow(defaultValue)}`}
+      className={`${controlStyles.labelRow} ${labelStyle(disabled, changed)} ${controlStyles.wrapRow}`}
     >
-      <label className={controlStyles.labelRow}>
+      <label
+        className={`${controlStyles.labelRow} ${controlStyles.target} grow`}
+      >
         <input
           id={id}
           type="checkbox"
@@ -37,21 +39,24 @@ export const Toggle = ({
           onChange={(event) => {
             onChange(event.target.checked);
           }}
-          className={`m-0 size-4 ${controlStyles.accent} ${controlStyles.focus}`}
+          className={`m-0 size-4 shrink-0 ${controlStyles.accent} ${controlStyles.focus}`}
         />
         {label}
       </label>
-      {labelHint(label, { hint, hintLabels })}
-      {labelReset(label, {
-        value: checked,
-        defaultValue,
-        resetLabel,
-        disabled,
-        onChange,
-        htmlFor: id,
-        focus: () => document.getElementById(id)?.focus(),
-      })}
-      {rowFill(id)}
+      {/* Wraps as one, so the label's `grow` never parts `?` from it on a shared line. */}
+      <div className={`${controlStyles.labelRow} grow-999 self-stretch`}>
+        {labelHint(label, { hint, hintLabels })}
+        {labelReset(label, {
+          value: checked,
+          defaultValue,
+          resetLabel,
+          disabled,
+          onChange,
+          htmlFor: id,
+          focus: () => document.getElementById(id)?.focus(),
+        })}
+        {rowFill(id)}
+      </div>
     </div>
   );
 };

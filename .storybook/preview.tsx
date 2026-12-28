@@ -15,8 +15,7 @@ const preview: Preview = {
   parameters: {
     options: { storySort: { order: ["Forms", "Layout"] } },
     docs: { theme: themes.dark },
-    // Violations show in the panel without failing the test run.
-    a11y: { test: "todo" },
+    a11y: { test: "error" },
   },
 };
 
