@@ -38,9 +38,10 @@ export const Slider = ({
   return (
     // Two labels rather than a wrapping one, which may not hold the hint's button.
     <div className={labelStyle(disabled, changed)}>
-      <div className="flex items-baseline justify-between">
+      {/* The value drops below only when the label row cannot narrow any further. */}
+      <div className="flex flex-wrap items-baseline justify-between">
         <div
-          className={`${controlStyles.labelRow} grow ${controlStyles.wrapRow}`}
+          className={`${controlStyles.labelRow} grow basis-0 ${controlStyles.wrapRow}`}
         >
           <label htmlFor={id}>{label}</label>
           {labelHint(label, { hint, hintLabels })}
@@ -55,7 +56,10 @@ export const Slider = ({
           })}
           {rowFill(id)}
         </div>
-        <label htmlFor={id} className={`pl-2 ${valueStyle(disabled, changed)}`}>
+        <label
+          htmlFor={id}
+          className={`ml-auto pl-2 ${valueStyle(disabled, changed)}`}
+        >
           {format(shown)}
         </label>
       </div>

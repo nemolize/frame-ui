@@ -9,15 +9,16 @@ export const controlStyles = {
   labelRow: "flex items-center gap-2",
   /** Lets a row's buttons drop to the next line when a narrow container cannot hold them. */
   wrapRow: "flex-wrap gap-y-0",
-  /** The smallest area that takes pointer input: 44px at the default root size. */
-  target: "min-h-11 min-w-11",
+  /** The smallest area that takes pointer input: 44px, or more under a larger root font size. */
+  target: "min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]",
   belowLabelRow: "mt-1",
   accent: "accent-sky-400",
   symbol: "text-neutral-400 hover:text-neutral-200",
   field:
     "box-border w-full rounded border font-[inherit] border-neutral-500 bg-neutral-800 px-2 py-1 text-xs text-neutral-200",
   focus: "focus-visible:outline-2 focus-visible:outline-sky-400",
-  focusSelected: "focus-visible:outline-2 focus-visible:outline-neutral-900",
+  focusSelected:
+    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900",
   disabled: "disabled:opacity-50",
   selected: "bg-sky-500 text-neutral-900",
   unselected: "bg-neutral-800 text-neutral-300 enabled:hover:bg-neutral-700",

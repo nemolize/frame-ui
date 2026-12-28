@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
 // The values in docs/design-principles.md; change both together.
 const allowed = new Set(
   [
-    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 pt-3 pl-2 ml-2 -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
+    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 pt-3 pl-2 ml-2 ml-auto -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
     "inset-0 inset-auto basis-0",
-    "size-4 size-5 w-full h-fit h-11 min-h-11 min-w-10 min-w-11",
+    "size-4 size-5 w-full h-fit min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]",
     "text-xs text-sm text-base text-left leading-none",
     "text-inherit text-center text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-600 text-neutral-900 text-amber-400",
     "bg-transparent bg-neutral-700 bg-neutral-800 bg-sky-500 accent-sky-400",
@@ -24,6 +24,10 @@ const allowed = new Set(
 
 const exceptions: Readonly<Record<string, readonly string[]>> = {
   "src/components/disclosure.tsx": ["[font:inherit]"],
+  // The text's share of a 44px option, beside the button's `px-0.5`.
+  "src/components/segmented.tsx": ["min-w-[max(2.5rem,44px-0.25rem)]"],
+  // WebKit ignores `min-height` on a `<select>`.
+  "src/components/select.tsx": ["h-[max(2.75rem,44px)]"],
   // Placing the panel.
   "src/components/hint.tsx": [
     "max-h-[40dvh]",

@@ -67,7 +67,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
         popoverTarget={id}
         className={`group m-0 flex items-center justify-center rounded border-0 bg-transparent p-0 font-[inherit] [anchor-name:--frame-hint] ${controlStyles.target} ${controlStyles.symbol} ${controlStyles.focus}`}
       >
-        <span className="size-4 rounded-full border border-neutral-500 text-center text-xs leading-none group-hover:border-neutral-300">
+        <span className="box-border flex size-4 items-center justify-center rounded-full border border-neutral-500 text-xs leading-none group-hover:border-neutral-300">
           ?
         </span>
       </button>

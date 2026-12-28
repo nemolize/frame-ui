@@ -52,18 +52,19 @@ A **target** is the area that takes pointer input.
 An **interactive element** is a `button`, `select`, range input, or checkbox together with its label.
 The label of a `Slider` or `Select` only moves focus, so it is not one.
 
-Every interactive element has a target of at least 44×44 CSS px, on every device, and no two targets overlap.
+Every interactive element has a target of at least 44×44 CSS px, on every device and whatever the root font size, and no two targets overlap.
+A larger root font size makes targets larger.
 Take `controlStyles.target` for it, and make the element itself that large rather than a pseudo-element around it.
 
-| Where                     | Value                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| Interactive element       | `min-h-11 min-w-11`                                                                |
-| `Segmented` option        | `min-h-11`, and `min-w-10` on its text, so that a long name still sets its minimum |
-| Checkbox and the `?` ring | `size-4`                                                                           |
-| Fold chevron              | `size-5`                                                                           |
+| Where                     | Value                                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interactive element       | `min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]`                                                                                                            |
+| `Segmented` option        | the same minimum height, and `min-w-[max(2.5rem,44px-0.25rem)]` on its text: with the option's `px-0.5` that makes 44 px, and a long name still sets its minimum |
+| Checkbox and the `?` ring | `size-4`                                                                                                                                                         |
+| Fold chevron              | `size-5`                                                                                                                                                         |
 
 A fixed width or height is written as `size-*`.
-`Select` also takes `h-11`: WebKit ignores `min-height` on a `<select>`.
+`Select` also takes `h-[max(2.75rem,44px)]`: WebKit ignores `min-height` on a `<select>`.
 
 ## Type
 
@@ -80,6 +81,7 @@ A label row keeps `flex-wrap`, so that `?` and `↺` drop to the next line, and 
 Nothing scrolls sideways or is cut off in a 128 px container, at a 320 px viewport, or at 200% text size.
 
 Labels and controls share their left edge, a `Slider`'s value sits at the right edge, and the items of a row are centred on each other.
+The one exception is a `Slider`'s value, which shares the label's baseline so that it stays on the label's line when the row wraps.
 
 ## Contrast
 
@@ -89,6 +91,7 @@ Disabled states and decorative dividers are exempt.
 
 A story that fails the axe checks fails `pnpm run test`.
 axe checks text contrast, not the 3:1 of boundaries or the size of a target; check those when changing a colour or a size.
+`stories/Targets.stories.tsx` asserts target size and overlap; add a new part to it.
 
 ## Colour
 
@@ -116,7 +119,7 @@ axe checks text contrast, not the 3:1 of boundaries or the size of a target; che
 
 ## States
 
-- Focus: `controlStyles.focus` on every focusable element. Draw it inside (`-outline-offset-2`) only where a parent would clip it. On a selected fill (`controlStyles.selected`), where sky would not show, use `controlStyles.focusSelected`.
+- Focus: `controlStyles.focus` on every focusable element. Draw it inside (`-outline-offset-2`) only where a parent would clip it. On a selected fill (`controlStyles.selected`), where sky would not show, use `controlStyles.focusSelected`, which always draws inside: outside the fill it would be lost on the page.
   A checkbox keeps the browser's own 2px offset: with none, the sky outline is lost against the sky check.
 - Disabled: the label and a value shown beside it turn `neutral-600`. A drawn control keeps its own text colour and adds `controlStyles.disabled`, which fades it whole; a native checkbox or range keeps the browser's disabled look.
 

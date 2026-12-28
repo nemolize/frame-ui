@@ -57,7 +57,7 @@ export const Select = <T extends string>({
           );
           if (selected !== undefined) onChange(selected.value);
         }}
-        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.target} h-11 ${controlStyles.focus} ${controlStyles.disabled}`}
+        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.target} h-[max(2.75rem,44px)] ${controlStyles.focus} ${controlStyles.disabled}`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
