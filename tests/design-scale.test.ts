@@ -8,14 +8,14 @@ import { describe, expect, it } from "vitest";
 // The values in docs/design-principles.md; change both together.
 const allowed = new Set(
   [
-    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 pt-3 pl-2 pr-2 ml-2 -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
-    "inset-0 inset-auto -inset-x-2 basis-0",
-    "size-4 size-5 size-6 w-full h-fit min-w-0",
+    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 pt-3 pl-2 ml-2 -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
+    "inset-0 inset-auto basis-0",
+    "size-4 size-5 w-full h-fit h-11 min-h-11 min-w-10 min-w-11",
     "text-xs text-sm text-base text-left leading-none",
-    "text-inherit text-white text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-500 text-neutral-600 text-amber-400",
+    "text-inherit text-center text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-600 text-neutral-900 text-amber-400",
     "bg-transparent bg-neutral-700 bg-neutral-800 bg-sky-500 accent-sky-400",
-    "border border-0 border-t border-neutral-300 border-neutral-500 border-neutral-700 border-neutral-800",
-    "outline-2 -outline-offset-2 outline-sky-400 outline-white",
+    "border border-0 border-t border-neutral-300 border-neutral-500 border-neutral-800",
+    "outline-2 -outline-offset-2 outline-sky-400 outline-neutral-900",
     "rounded rounded-full shadow-lg opacity-50",
   ]
     .join(" ")
@@ -24,11 +24,8 @@ const allowed = new Set(
 
 const exceptions: Readonly<Record<string, readonly string[]>> = {
   "src/components/disclosure.tsx": ["[font:inherit]"],
-  // Widening the reset button's tap target.
-  "src/components/reset.tsx": ["-inset-y-[5px]"],
-  // Placing the panel and widening the `?` button's tap target.
+  // Placing the panel.
   "src/components/hint.tsx": [
-    "-inset-y-[5px]",
     "max-h-[40dvh]",
     "w-(--frame-hint-width)",
     "[--frame-hint-width:min(18rem,90vw)]",
@@ -107,7 +104,7 @@ describe("design scale", () => {
   it("accepts listed values behind variants, and unchecked utilities", () => {
     expect(
       offScale(
-        "after:-inset-x-2 hover:border-neutral-300 [&[hidden]]:hidden! flex inline-flex -rotate-90",
+        "after:inset-0 hover:border-neutral-300 [&[hidden]]:hidden! flex inline-flex -rotate-90",
       ),
     ).toEqual([]);
   });

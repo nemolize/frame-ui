@@ -23,7 +23,7 @@ const panel = [
   // Without the Popover API nothing would ever hide the panel.
   "not-supports-[selector(:popover-open)]:hidden",
   "fixed inset-0 m-auto box-border h-fit max-h-[40dvh] w-(--frame-hint-width) [--frame-hint-width:min(18rem,90vw)] overflow-auto",
-  "rounded border border-neutral-700 bg-neutral-800 p-3 shadow-lg",
+  "rounded border border-neutral-500 bg-neutral-800 p-3 shadow-lg",
   "text-left font-normal tracking-normal whitespace-normal normal-case wrap-anywhere text-neutral-200 text-sm",
   "supports-[anchor-scope:--frame-hint]:inset-auto supports-[anchor-scope:--frame-hint]:mx-0 supports-[anchor-scope:--frame-hint]:my-1",
   "supports-[anchor-scope:--frame-hint]:[position-anchor:--frame-hint]",
@@ -60,15 +60,16 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
   const id = useId();
   return (
     // The scope ties each panel to its own button although every button shares the anchor name.
-    <div className="inline-flex shrink-0 pr-2 [anchor-scope:--frame-hint]">
+    <div className="inline-flex shrink-0 [anchor-scope:--frame-hint]">
       <button
         type="button"
         aria-label={label}
         popoverTarget={id}
-        // The ::after widens the tap target without growing the row.
-        className={`relative m-0 size-4 rounded-full border border-neutral-500 bg-transparent p-0 font-[inherit] text-xs leading-none [anchor-name:--frame-hint] after:absolute after:-inset-x-2 after:-inset-y-[5px] hover:border-neutral-300 ${controlStyles.symbol} ${controlStyles.focus}`}
+        className={`group m-0 flex items-center justify-center rounded border-0 bg-transparent p-0 font-[inherit] [anchor-name:--frame-hint] ${controlStyles.target} ${controlStyles.symbol} ${controlStyles.focus}`}
       >
-        ?
+        <span className="size-4 rounded-full border border-neutral-500 text-center text-xs leading-none group-hover:border-neutral-300">
+          ?
+        </span>
       </button>
       <div id={id} popover="auto" className={panel} onToggle={onToggle}>
         <button
@@ -76,7 +77,7 @@ export const Hint = ({ label, closeLabel = "Close", children }: HintProps) => {
           aria-label={closeLabel}
           popoverTarget={id}
           popoverTargetAction="hide"
-          className={`float-right -mt-1 -mr-1 ml-2 size-6 rounded border-0 bg-transparent p-0 text-base leading-none ${controlStyles.symbol} ${controlStyles.focus}`}
+          className={`float-right -mt-1 -mr-1 ml-2 rounded border-0 bg-transparent p-0 text-base leading-none ${controlStyles.target} ${controlStyles.symbol} ${controlStyles.focus}`}
         >
           ×
         </button>

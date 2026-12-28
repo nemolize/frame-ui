@@ -25,13 +25,13 @@ export const Disclosure = ({
   return (
     <>
       <div className="flex items-center gap-1 [&:has(+[hidden]:last-child)]:mb-0">
-        <h2 className="m-0 min-w-0 grow text-xs font-semibold tracking-widest text-neutral-500 uppercase">
+        <h2 className="m-0 min-w-11 grow text-xs font-semibold tracking-widest text-neutral-400 uppercase">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={onToggle}
-            className={`m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left tracking-[inherit] text-inherit uppercase [font:inherit] ${controlStyles.focus}`}
+            className={`m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left tracking-[inherit] text-inherit uppercase [font:inherit] ${controlStyles.target} ${controlStyles.focus}`}
           >
             <svg
               aria-hidden="true"

@@ -75,8 +75,9 @@ export const Segmented = <T extends string>({
   };
 
   return (
-    <div className={labelStyle(disabled, changed)}>
-      <div className={controlStyles.labelRow}>
+    // The label is no `<label>`, so this is what tells a contrast check that it is disabled.
+    <div className={labelStyle(disabled, changed)} aria-disabled={disabled}>
+      <div className={`${controlStyles.labelRow} ${controlStyles.wrapRow}`}>
         <span>{label}</span>
         {labelHint(label, { hint, hintLabels })}
         {labelReset(label, {
@@ -98,7 +99,7 @@ export const Segmented = <T extends string>({
         id={groupId}
         role="radiogroup"
         aria-label={label}
-        className={`${controlStyles.belowLabelRow} flex flex-wrap overflow-hidden rounded border border-neutral-700`}
+        className={`${controlStyles.belowLabelRow} flex flex-wrap overflow-hidden rounded border border-neutral-500`}
       >
         {options.map((option, index) => {
           const selected = option.value === value;
@@ -123,13 +124,14 @@ export const Segmented = <T extends string>({
                 moveByArrow(event, index);
               }}
               // Inset, because the group clips whatever is drawn outside a button.
-              className={`m-0 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs focus-visible:-outline-offset-2 ${controlStyles.disabled} ${
+              className={`m-0 min-h-11 grow basis-0 border-0 px-0.5 py-1 font-[inherit] text-xs focus-visible:-outline-offset-2 ${controlStyles.disabled} ${
                 selected
                   ? `${controlStyles.selected} ${controlStyles.focusSelected}`
                   : `${controlStyles.unselected} ${controlStyles.focus}`
               }`}
             >
-              {option.label}
+              {/* The button keeps its content-sized minimum, which a `min-w-*` on it would replace. */}
+              <span className="inline-block min-w-10">{option.label}</span>
             </button>
           );
         })}

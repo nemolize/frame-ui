@@ -12,7 +12,7 @@ const meta = {
     title: "Display",
     open: true,
     onToggle: fn(),
-    action: <span className="text-xs text-neutral-500">action</span>,
+    action: <span className="text-xs text-neutral-400">action</span>,
     children: <DemoToggle />,
   },
   argTypes: {

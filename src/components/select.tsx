@@ -33,7 +33,7 @@ export const Select = <T extends string>({
   const changed = isChanged(value, defaultValue);
   return (
     <div className={labelStyle(disabled, changed)}>
-      <div className={controlStyles.labelRow}>
+      <div className={`${controlStyles.labelRow} ${controlStyles.wrapRow}`}>
         <label htmlFor={id}>{label}</label>
         {labelHint(label, { hint, hintLabels })}
         {labelReset(label, {
@@ -57,7 +57,7 @@ export const Select = <T extends string>({
           );
           if (selected !== undefined) onChange(selected.value);
         }}
-        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.focus} ${controlStyles.disabled}`}
+        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.target} h-11 ${controlStyles.focus} ${controlStyles.disabled}`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
