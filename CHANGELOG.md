@@ -1,5 +1,13 @@
 # @nemolize/frame-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- [#25](https://github.com/nemolize/frame-ui/pull/25) [`8691a39`](https://github.com/nemolize/frame-ui/commit/8691a396b614706a1273944b2d866d713420ffa9) - Center a closed `Section` title between the lines around it. A `Section` now has the same 12 px below it as above, except the last one. Remove any gap you put between sections, or the space below each title grows by that gap.
+
+- [#23](https://github.com/nemolize/frame-ui/pull/23) [`2f8314e`](https://github.com/nemolize/frame-ui/commit/2f8314e06d33c3ad103e3047de479969fa8376cd) - Make every part easier to hit and to see. Each target is now at least 44×44 px, so panels are taller. Section titles are lighter, the selected `Segmented` option has dark text, and control frames are more visible. `controlStyles` gains `target` and `wrapRow`.
+
 ## 0.3.0
 
 ### Minor Changes
