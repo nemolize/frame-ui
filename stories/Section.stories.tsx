@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 import { Disclosure, Section } from "../src";
 import { withArgState } from "./arg-state";
@@ -39,14 +39,15 @@ export const Closed: Story = {
   },
 };
 
-const PARENT_GAP_PX = 12;
+const SECTION_PADDING_PX = 12;
 
 export const Stacked: Story = {
   args: { open: false },
   render: (args) => (
-    <div className="flex flex-col" style={{ gap: PARENT_GAP_PX }}>
+    <div>
       <Section {...args} />
       <Section {...args} title="Output" />
+      <Section {...args} title="Debug" />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -54,14 +55,31 @@ export const Stacked: Story = {
     const next = canvas.getByRole("region", { name: "Output" });
     await expect(
       next.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
-    ).toBe(PARENT_GAP_PX);
+    ).toBe(SECTION_PADDING_PX);
+
+    const section = next.getBoundingClientRect();
+    const label = canvas
+      .getByRole("button", { name: "Output" })
+      .getBoundingClientRect();
+    const center = label.top + label.height / 2;
+    const below = canvas
+      .getByRole("region", { name: "Debug" })
+      .getBoundingClientRect().top;
+    await expect(below - center).toBe(center - section.top - next.clientTop);
+
+    const last = canvas.getByRole("region", { name: "Debug" });
+    await expect(last.getBoundingClientRect().bottom).toBe(
+      within(last)
+        .getByRole("button", { name: "Debug" })
+        .getBoundingClientRect().bottom,
+    );
   },
 };
 
 export const NestedClosed: Story = {
   tags: ["!dev", "!autodocs"],
   render: (args) => (
-    <div className="flex flex-col" style={{ gap: PARENT_GAP_PX }}>
+    <div>
       <Section {...args}>
         <Disclosure title="Advanced" open={false} onToggle={args.onToggle}>
           <DemoControls />
@@ -75,7 +93,7 @@ export const NestedClosed: Story = {
     const next = canvas.getByRole("region", { name: "Output" });
     await expect(
       next.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
-    ).toBe(PARENT_GAP_PX);
+    ).toBe(SECTION_PADDING_PX);
   },
 };
 

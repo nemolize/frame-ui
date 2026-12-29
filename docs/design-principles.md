@@ -35,14 +35,14 @@ Two places depart from HIG:
 
 Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default root size), plus `0`.
 
-| Where                                        | Value         |
-| -------------------------------------------- | ------------- |
-| Between a label row and its control          | `mt-1`        |
-| Items in a label row                         | `gap-2`       |
-| Inside a fold's title row                    | `gap-1`       |
-| Between parts                                | `space-y-2`   |
-| Above a section, and inside a floating panel | `pt-3`, `p-3` |
-| Inside a field or an option                  | `px-2 py-1`   |
+| Where                                                  | Value         |
+| ------------------------------------------------------ | ------------- |
+| Between a label row and its control                    | `mt-1`        |
+| Items in a label row                                   | `gap-2`       |
+| Inside a fold's title row                              | `gap-1`       |
+| Between parts                                          | `space-y-2`   |
+| Above and below a section, and inside a floating panel | `py-3`, `p-3` |
+| Inside a field or an option                            | `px-2 py-1`   |
 
 `0.5` is only for saving width, as in the `Segmented` options.
 
