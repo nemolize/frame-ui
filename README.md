@@ -75,6 +75,8 @@ Where the browser lacks CSS anchor positioning (Safari before 26, for one), the 
 
 `Section` and `Disclosure` are controlled (`open`, `onToggle`) and keep their children mounted when closed (`hidden`), so state inside a folded section survives. Where the open state is stored is the app's choice.
 
+A `Section` carries its own space above and below, so stack sections as siblings with no gap between them.
+
 ## Releasing
 
 Add a changeset (`pnpm run changeset`) and merge. The Release workflow then opens a version PR; merging it publishes to npm through trusted publishing.
