@@ -1,5 +1,17 @@
 # @nemolize/frame-ui
 
+## 0.5.0
+
+### Minor Changes
+
+- [#31](https://github.com/nemolize/frame-ui/pull/31) [`2a475ae`](https://github.com/nemolize/frame-ui/commit/2a475ae5dadbb23b82b3cab9db89520d8a132cdf) - Animate the height of a `Section` or `Disclosure` body as it opens and closes. A closing body stays visible, and `inert`, until it has shrunk; with reduced motion it folds at once.
+
+- [#26](https://github.com/nemolize/frame-ui/pull/26) [`7a3f1fd`](https://github.com/nemolize/frame-ui/commit/7a3f1fd0d00fd9ffcf93ee114d4342924b9c46b0) - Change colour when a control is hovered or pressed, including by touch, and keep a `Section` title stuck to the top while its section scrolls. The stuck title is filled with `neutral-800`; set `--frame-surface` to your panel's colour if it differs. `DisclosureProps` gains `titleRowClassName`.
+
+### Patch Changes
+
+- [#28](https://github.com/nemolize/frame-ui/pull/28) [`1b2aacb`](https://github.com/nemolize/frame-ui/commit/1b2aacb7f855d4b53350008e7327ed55dce8bd5f) - `Select` draws its own chevron, inset from the right edge like the text on the left, instead of the browser's arrow.
+
 ## 0.4.0
 
 ### Minor Changes
