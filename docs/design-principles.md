@@ -33,7 +33,7 @@ Two places depart from HIG:
 
 ## Spacing
 
-Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default root size), plus `0`, and `6` (24 px) to keep text clear of a `Select`'s chevron.
+Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default root size), plus `0`.
 
 | Where                                                  | Value         |
 | ------------------------------------------------------ | ------------- |
@@ -43,8 +43,6 @@ Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default r
 | Between parts                                          | `space-y-2`   |
 | Above and below a section, and inside a floating panel | `py-3`, `p-3` |
 | Inside a field or an option                            | `px-2 py-1`   |
-| `Select` chevron from the right of its field           | `right-1`     |
-| Right of a `Select`'s text, to clear the chevron       | `pr-6`        |
 
 `0.5` is only for saving width, as in the `Segmented` options.
 

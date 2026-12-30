@@ -49,7 +49,7 @@ export const Select = <T extends string>({
       </div>
       {/* The browser's own arrow cannot be placed, so it is drawn here. */}
       <div
-        className={`${controlStyles.belowLabelRow} relative flex items-center`}
+        className={`${controlStyles.belowLabelRow} relative flex items-center text-neutral-200`}
       >
         <select
           id={id}
@@ -61,7 +61,7 @@ export const Select = <T extends string>({
             );
             if (selected !== undefined) onChange(selected.value);
           }}
-          className={`peer ${controlStyles.field} ${controlStyles.target} h-[max(2.75rem,44px)] appearance-none pr-6 ${controlStyles.focus} ${controlStyles.disabled}`}
+          className={`peer ${controlStyles.field} ${controlStyles.target} h-[max(2.75rem,44px)] appearance-none pe-6 ${controlStyles.focus} ${controlStyles.disabled}`}
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -77,7 +77,7 @@ export const Select = <T extends string>({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="pointer-events-none absolute right-1 size-4 text-neutral-200 peer-disabled:opacity-50"
+          className={`pointer-events-none absolute end-1 size-4 ${controlStyles.peerDisabled}`}
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
