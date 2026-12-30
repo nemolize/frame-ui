@@ -2,6 +2,10 @@
 @source "../src";
 @source "../stories";
 
+:root {
+  --frame-surface: var(--color-neutral-900);
+}
+
 body {
   background: var(--color-neutral-900);
   color: var(--color-neutral-200);

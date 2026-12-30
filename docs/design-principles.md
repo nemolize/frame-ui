@@ -78,6 +78,9 @@ Sizes are in rem and are the same for mouse and touch.
 
 There is no column grid and there are no breakpoints: a part takes the width of its container and wraps inside it.
 A label row keeps `flex-wrap`, so that `?` and `↺` drop to the next line, and `Segmented` options wrap onto further rows.
+A `Section`'s title row sticks to the top while its section scrolls, over an opaque fill (`--frame-surface`, else `neutral-800`). A control that takes focus is scrolled clear of it (a `textarea` is not: the browser scrolls to its caret), and closing a section from its stuck title keeps that title in view.
+A `Disclosure` does not stick, or it would cover the title of the section around it.
+
 Nothing scrolls sideways or is cut off in a 128 px container, at a 320 px viewport, or at 200% text size.
 
 Labels and controls share their left edge, a `Slider`'s value sits at the right edge, and the items of a row are centred on each other.
@@ -97,21 +100,23 @@ axe checks text contrast, not the 3:1 of boundaries or the size of a target; che
 
 `neutral` for surfaces and text, `sky` for focus and selection, `amber` for a value away from its default, all from Tailwind's default palette so they follow the app's theme.
 
-| Role                                    | Value                                 |
-| --------------------------------------- | ------------------------------------- |
-| Labels, explanations, text in a control | `neutral-200`                         |
-| An unselected option                    | `neutral-300`, hover `bg-neutral-700` |
-| Values                                  | `neutral-400`                         |
-| Label and value away from the default   | `amber-400`                           |
-| Symbol buttons                          | `neutral-400`, hover `neutral-200`    |
-| Section titles                          | `neutral-400`                         |
-| Disabled text                           | `neutral-600`                         |
-| Control and panel surface               | `bg-neutral-800`                      |
-| Frame of a control or panel             | `border-neutral-500`                  |
-| Line between sections                   | `border-neutral-800`, decorative      |
-| `?` button ring                         | `neutral-500`, hover `300`            |
-| Focus and native accent                 | `sky-400`                             |
-| Selected fill                           | `sky-500` with `neutral-900` text     |
+| Role                                    | Value                              |
+| --------------------------------------- | ---------------------------------- |
+| Labels, explanations, text in a control | `neutral-200`                      |
+| An unselected option                    | `neutral-300`                      |
+| Values                                  | `neutral-400`                      |
+| Label and value away from the default   | `amber-400`                        |
+| Symbol buttons and section titles       | `neutral-400`, hover `neutral-200` |
+| Disabled text                           | `neutral-600`                      |
+| Control and panel surface               | `bg-neutral-800`                   |
+| Frame of a control or panel             | `border-neutral-500`               |
+| Line between sections                   | `border-neutral-800`, decorative   |
+| `?` button ring                         | `neutral-500`, hover `300`         |
+| Focus and native accent                 | `sky-400`                          |
+| Selected fill                           | `sky-500` with `neutral-900` text  |
+| Hovered or pressed selected fill        | `sky-400`                          |
+| Hovered or pressed option, field, label | `bg-neutral-700`                   |
+| Hovered or pressed range                | `accent-sky-300`                   |
 
 ## Corners
 
@@ -119,6 +124,7 @@ axe checks text contrast, not the 3:1 of boundaries or the size of a target; che
 
 ## States
 
+- Hover and press: every enabled interactive element changes colour, and `active:` matches `hover:`. Tailwind applies `hover:` only where the pointer can hover, so `active:` is what a touch shows. A disabled one does not change.
 - Focus: `controlStyles.focus` on every focusable element. Draw it inside (`-outline-offset-2`) only where a parent would clip it. On a selected fill (`controlStyles.selected`), where sky would not show, use `controlStyles.focusSelected`, which always draws inside: outside the fill it would be lost on the page.
   A checkbox keeps the browser's own 2px offset: with none, the sky outline is lost against the sky check.
 - Disabled: the label and a value shown beside it turn `neutral-600`. A drawn control keeps its own text colour and adds `controlStyles.disabled`, which fades it whole; a native checkbox or range keeps the browser's disabled look.

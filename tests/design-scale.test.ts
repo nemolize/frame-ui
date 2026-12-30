@@ -9,11 +9,11 @@ import { describe, expect, it } from "vitest";
 const allowed = new Set(
   [
     "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 py-3 pb-0 pl-2 ml-2 ml-auto -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
-    "inset-0 inset-auto basis-0",
+    "inset-0 inset-auto top-0 basis-0",
     "size-4 size-5 w-full h-fit min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]",
     "text-xs text-sm text-base text-left leading-none",
-    "text-inherit text-center text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-600 text-neutral-900 text-amber-400",
-    "bg-transparent bg-neutral-700 bg-neutral-800 bg-sky-500 accent-sky-400",
+    "text-center text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-600 text-neutral-900 text-amber-400",
+    "bg-transparent bg-neutral-700 bg-neutral-800 bg-sky-400 bg-sky-500 accent-sky-300 accent-sky-400",
     "border border-0 border-t border-neutral-300 border-neutral-500 border-neutral-800",
     "outline-2 -outline-offset-2 outline-sky-400 outline-neutral-900",
     "rounded rounded-full shadow-lg opacity-50",
@@ -23,6 +23,14 @@ const allowed = new Set(
 );
 
 const exceptions: Readonly<Record<string, readonly string[]>> = {
+  // The fill's spread past a `Toggle`'s label, which takes no layout space.
+  "src/components/toggle.tsx": ["shadow-[0_0_0_4px_var(--color-neutral-700)]"],
+  // The stuck title's fill, which an app sets to its panel's colour.
+  "src/components/section.tsx": [
+    "bg-(--frame-surface,var(--color-neutral-800))",
+    // The stuck title row's height, so a focused control clears it.
+    "scroll-mt-(--frame-title-height,max(2.75rem,44px))",
+  ],
   "src/components/disclosure.tsx": ["[font:inherit]"],
   // The text's share of a 44px option, beside the button's `px-0.5`.
   "src/components/segmented.tsx": ["min-w-[max(2.5rem,44px-0.25rem)]"],
@@ -111,6 +119,25 @@ describe("design scale", () => {
         "after:inset-0 hover:border-neutral-300 [&[hidden]]:hidden! flex inline-flex -rotate-90",
       ),
     ).toEqual([]);
+  });
+
+  // A touch shows no `hover:`, so each hover colour needs its `active:` twin.
+  it.each(sources)("%s presses as it hovers", (path) => {
+    // Per literal, so one string's `active:` cannot stand in for another's.
+    const unpaired = stringLiterals(path).flatMap((literal) => {
+      const classes = literal.split(/\s+/);
+      return classes
+        .filter((token) => token.includes("hover"))
+        .filter(
+          (token) =>
+            !classes.includes(
+              token
+                .replace("[@media(hover:hover)]:", "")
+                .replaceAll("hover", "active"),
+            ),
+        );
+    });
+    expect(unpaired).toEqual([]);
   });
 
   it.each(sources)("%s stays on the scales", (path) => {

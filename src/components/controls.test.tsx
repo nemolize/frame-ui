@@ -324,3 +324,47 @@ describe("Section", () => {
     expect(screen.getByRole("region", { name: "Fog" })).toBeInTheDocument();
   });
 });
+
+describe("Section", () => {
+  it("does not scroll on a close that a refused click did not cause", async () => {
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    const view = (open: boolean) => (
+      <Section title="Display" open={open} onToggle={() => {}}>
+        body
+      </Section>
+    );
+    const { rerender } = render(view(true));
+    await userEvent.click(screen.getByRole("button", { name: "Display" }));
+    await new Promise(requestAnimationFrame);
+    rerender(view(false));
+    expect(scroll).not.toHaveBeenCalled();
+    scroll.mockRestore();
+  });
+
+  it("folds where `scrollIntoView` is missing", async () => {
+    const original = Element.prototype.scrollIntoView;
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    const Folding = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <Section
+          title="Display"
+          open={open}
+          onToggle={() => {
+            setOpen(!open);
+          }}
+        >
+          body
+        </Section>
+      );
+    };
+    try {
+      render(<Folding />);
+      const title = screen.getByRole("button", { name: "Display" });
+      await userEvent.click(title);
+      expect(title).toHaveAttribute("aria-expanded", "false");
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+});

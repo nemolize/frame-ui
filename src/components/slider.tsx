@@ -74,7 +74,7 @@ export const Slider = ({
         onChange={(event) => {
           onChange(Number(event.target.value));
         }}
-        className={`m-0 w-full ${controlStyles.target} ${controlStyles.belowLabelRow} ${controlStyles.accent} ${controlStyles.focus}`}
+        className={`m-0 w-full ${controlStyles.target} ${controlStyles.belowLabelRow} ${controlStyles.accent} enabled:hover:accent-sky-300 enabled:active:accent-sky-300 ${controlStyles.focus}`}
       />
     </div>
   );
