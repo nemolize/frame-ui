@@ -30,7 +30,11 @@ const exceptions: Readonly<Record<string, readonly string[]>> = {
     "bg-(--frame-surface,var(--color-neutral-800))",
     // The stuck title row's height, so a focused control clears it.
     "scroll-mt-(--frame-title-height,max(2.75rem,44px))",
+    // A CSS property name, not a class.
+    "top",
   ],
+  // A keyframe value, not a class.
+  "src/components/use-fold-animation.ts": ["border-box"],
   "src/components/disclosure.tsx": ["[font:inherit]"],
   // The text's share of a 44px option, beside the button's `px-0.5`.
   "src/components/segmented.tsx": ["min-w-[max(2.5rem,44px-0.25rem)]"],

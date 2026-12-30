@@ -210,9 +210,150 @@ export const CloseWhileStuck: Story = {
     scroller.scrollTop = 150;
     await userEvent.click(title);
     await expect(title).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() =>
+      expect(
+        canvas.getAllByRole("slider", { hidden: true })[0],
+      ).not.toBeVisible(),
+    );
     await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       scroller.getBoundingClientRect().top,
     );
+  },
+};
+
+export const CloseStuckInScrollingPage: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { children: <div style={{ height: 600 }} /> },
+  render: (args) => (
+    <div data-testid="page" className="h-64 overflow-y-auto">
+      {/* Room for the page to scroll the panel further up. */}
+      <div style={{ height: 40 }} />
+      <div data-testid="scroller" className="h-48 overflow-y-auto">
+        <Section {...args} />
+        <Section {...args} title="Output" open />
+      </div>
+      <div style={{ height: 500 }} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("button", { name: "Display" });
+    scroller.scrollTop = 150;
+    const before = title.getBoundingClientRect().top;
+    await userEvent.click(title);
+    await expect(canvas.getByTestId("page").scrollTop).toBe(0);
+    await expect(
+      Math.abs(title.getBoundingClientRect().top - before),
+    ).toBeLessThan(1);
+  },
+};
+
+const stuckScroller = (style?: React.CSSProperties, padding = 0) =>
+  function Render(args: React.ComponentProps<typeof Section>) {
+    return (
+      <div style={style}>
+        <div data-testid="scroller" className="h-48 overflow-y-auto">
+          <Section {...args} />
+          <Section {...args} title="Output" open />
+          <div style={{ height: padding }} />
+        </div>
+      </div>
+    );
+  };
+
+const expectTitleKept = async (
+  scroller: HTMLElement,
+  title: HTMLElement,
+  scrollTop: number,
+) => {
+  scroller.scrollTop = scrollTop;
+  // Without the focus, which would itself scroll the title into view.
+  title.click();
+  await waitFor(() => expect(title).toHaveAttribute("aria-expanded", "false"));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const offset =
+    title.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+  await expect(offset).toBeGreaterThanOrEqual(-0.5);
+  await expect(offset).toBeLessThan(20);
+};
+
+export const CloseStuckScaled: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { children: <div style={{ height: 600 }} /> },
+  render: stuckScroller(
+    { transform: "scale(0.5)", transformOrigin: "top left" },
+    400,
+  ),
+  play: async ({ canvas }) => {
+    await expectTitleKept(
+      canvas.getByTestId("scroller"),
+      canvas.getByRole("button", { name: "Display" }),
+      400,
+    );
+  },
+};
+
+export const CloseWhilePushedOut: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { children: <div style={{ height: 600 }} /> },
+  render: stuckScroller(undefined, 400),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("button", { name: "Display" });
+    const next = canvas.getByRole("region", { name: "Output" });
+    // The section's end has pushed its title half out of the scroller.
+    const pushed =
+      next.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top -
+      30;
+    await expectTitleKept(scroller, title, pushed);
+  },
+};
+
+export const CloseStuckOnScrollingBody: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { children: <div style={{ height: 1200 }} /> },
+  render: (args) => (
+    <div>
+      <Section {...args} />
+      <div style={{ height: 1500 }} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole("button", { name: "Display" });
+    const { overflowX } = document.body.style;
+    // Its `overflow-y` computes to `auto`, though the viewport is what scrolls.
+    document.body.style.overflowX = "hidden";
+    try {
+      window.scrollTo(0, 500);
+      await userEvent.click(title);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const { top } = title.getBoundingClientRect();
+      await expect(top).toBeGreaterThanOrEqual(-0.5);
+      await expect(top).toBeLessThan(40);
+    } finally {
+      document.body.style.overflowX = overflowX;
+      window.scrollTo(0, 0);
+    }
+  },
+};
+
+export const CloseUnstuck: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { children: <div style={{ height: 500 }} /> },
+  render: (args) => (
+    <div data-testid="scroller" className="h-48 overflow-y-auto">
+      {/* A section already at the top would not move either way. */}
+      <div style={{ height: 40 }} />
+      <Section {...args} />
+      <Section {...args} title="Output" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("button", { name: "Display" });
+    await userEvent.click(title);
+    await expect(scroller.scrollTop).toBe(0);
   },
 };
 
