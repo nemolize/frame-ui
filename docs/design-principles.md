@@ -33,7 +33,7 @@ Two places depart from HIG:
 
 ## Spacing
 
-Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default root size), plus `0`.
+Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default root size), plus `0`, and `6` (24 px) to keep text clear of a `Select`'s chevron.
 
 | Where                                                  | Value         |
 | ------------------------------------------------------ | ------------- |
@@ -43,6 +43,8 @@ Steps are Tailwind's `0.5`, `1`, `2` and `3` (2, 4, 8 and 12 px at the default r
 | Between parts                                          | `space-y-2`   |
 | Above and below a section, and inside a floating panel | `py-3`, `p-3` |
 | Inside a field or an option                            | `px-2 py-1`   |
+| `Select` chevron from the right of its field           | `right-1`     |
+| Right of a `Select`'s text, to clear the chevron       | `pr-6`        |
 
 `0.5` is only for saving width, as in the `Segmented` options.
 
@@ -56,12 +58,12 @@ Every interactive element has a target of at least 44×44 CSS px, on every devic
 A larger root font size makes targets larger.
 Take `controlStyles.target` for it, and make the element itself that large rather than a pseudo-element around it.
 
-| Where                     | Value                                                                                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Interactive element       | `min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]`                                                                                                            |
-| `Segmented` option        | the same minimum height, and `min-w-[max(2.5rem,44px-0.25rem)]` on its text: with the option's `px-0.5` that makes 44 px, and a long name still sets its minimum |
-| Checkbox and the `?` ring | `size-4`                                                                                                                                                         |
-| Fold chevron              | `size-5`                                                                                                                                                         |
+| Where                                   | Value                                                                                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interactive element                     | `min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]`                                                                                                            |
+| `Segmented` option                      | the same minimum height, and `min-w-[max(2.5rem,44px-0.25rem)]` on its text: with the option's `px-0.5` that makes 44 px, and a long name still sets its minimum |
+| Checkbox, `?` ring and `Select` chevron | `size-4`                                                                                                                                                         |
+| Fold chevron                            | `size-5`                                                                                                                                                         |
 
 A fixed width or height is written as `size-*`.
 `Select` also takes `h-[max(2.75rem,44px)]`: WebKit ignores `min-height` on a `<select>`.

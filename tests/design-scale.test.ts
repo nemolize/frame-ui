@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 // The values in docs/design-principles.md; change both together.
 const allowed = new Set(
   [
-    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 py-3 pb-0 pl-2 ml-2 ml-auto -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
-    "inset-0 inset-auto top-0 basis-0",
+    "m-0 m-auto p-0 pt-0 p-3 px-0.5 px-2 py-1 py-3 pb-0 pl-2 pr-6 ml-2 ml-auto -ml-2 mt-1 -mt-1 -mr-1 mx-0 my-1 mb-0 gap-1 gap-2 gap-y-0 space-y-2",
+    "inset-0 inset-auto top-0 right-1 basis-0",
     "size-4 size-5 w-full h-fit min-h-[max(2.75rem,44px)] min-w-[max(2.75rem,44px)]",
     "text-xs text-sm text-base text-left leading-none",
     "text-center text-neutral-200 text-neutral-300 text-neutral-400 text-neutral-600 text-neutral-900 text-amber-400",
