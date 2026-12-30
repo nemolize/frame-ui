@@ -40,8 +40,13 @@ export const Section = (props: SectionProps) => {
   useLayoutEffect(() => {
     if (props.open || !closing.current) return;
     closing.current = false;
+    const row = ref.current?.firstElementChild;
+    if (!(row instanceof HTMLElement)) return;
+    // Unstuck for the call, so the browser scrolls to where the title really is.
+    row.style.setProperty("top", "auto");
     // jsdom, for one, has no `scrollIntoView`.
-    ref.current?.scrollIntoView?.({ block: "nearest" });
+    row.scrollIntoView?.({ block: "nearest" });
+    row.style.removeProperty("top");
   }, [props.open]);
 
   return (

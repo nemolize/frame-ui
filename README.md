@@ -73,7 +73,7 @@ Where the browser lacks CSS anchor positioning (Safari before 26, for one), the 
 />
 ```
 
-`Section` and `Disclosure` are controlled (`open`, `onToggle`) and keep their children mounted when closed (`hidden`), so state inside a folded section survives. Where the open state is stored is the app's choice.
+`Section` and `Disclosure` are controlled (`open`, `onToggle`) and keep their children mounted when closed (`hidden`), so state inside a folded section survives. Opening and closing animate the height, unless the reader asks for reduced motion; a closed body becomes `hidden` once it has shrunk. Where the open state is stored is the app's choice.
 
 A `Section` carries its own space above and below, so stack sections as siblings with no gap between them.
 

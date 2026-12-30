@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { controlStyles } from "../control-styles";
+import { useFoldAnimation } from "./use-fold-animation";
 
 export type DisclosureProps = {
   readonly title: string;
@@ -24,6 +25,7 @@ export const Disclosure = ({
   children,
 }: DisclosureProps) => {
   const bodyId = useId();
+  const { ref: bodyRef, closing } = useFoldAnimation(open);
   return (
     <>
       <div
@@ -55,8 +57,10 @@ export const Disclosure = ({
         {action}
       </div>
       <div
+        ref={bodyRef}
         id={bodyId}
-        hidden={!open}
+        hidden={!open && !closing}
+        inert={closing}
         className={`[&[hidden]]:hidden! ${bodyClassName ?? ""}`}
       >
         {children}
