@@ -8,6 +8,7 @@ export type DisclosureProps = {
   readonly onToggle: () => void;
   /** Sits beside the title, outside the toggle button. */
   readonly action?: React.ReactNode;
+  readonly titleRowClassName?: string;
   readonly bodyClassName?: string;
   readonly children: React.ReactNode;
 };
@@ -18,20 +19,23 @@ export const Disclosure = ({
   open,
   onToggle,
   action,
+  titleRowClassName,
   bodyClassName,
   children,
 }: DisclosureProps) => {
   const bodyId = useId();
   return (
     <>
-      <div className="flex flex-wrap items-center gap-1 gap-y-0 [&:has(+[hidden]:last-child)]:mb-0">
+      <div
+        className={`flex flex-wrap items-center gap-1 gap-y-0 [&:has(+[hidden]:last-child)]:mb-0 ${titleRowClassName ?? ""}`}
+      >
         <h2 className="m-0 grow text-xs font-semibold tracking-widest text-neutral-400 uppercase">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={onToggle}
-            className={`m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left tracking-[inherit] wrap-anywhere text-inherit uppercase [font:inherit] ${controlStyles.target} ${controlStyles.focus}`}
+            className={`m-0 flex w-full items-center gap-1 rounded border-0 bg-transparent p-0 py-1 text-left tracking-[inherit] wrap-anywhere uppercase [font:inherit] ${controlStyles.target} ${controlStyles.symbol} ${controlStyles.focus}`}
           >
             <svg
               aria-hidden="true"

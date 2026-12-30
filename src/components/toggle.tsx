@@ -12,6 +12,10 @@ export type ToggleProps = HintedProps &
     readonly onChange: (checked: boolean) => void;
   };
 
+// The shadow widens the fill without moving anything.
+const tint =
+  "rounded not-has-[input:disabled]:has-[label:active]:bg-neutral-700 not-has-[input:disabled]:has-[label:active]:shadow-[0_0_0_4px_var(--color-neutral-700)] [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:bg-neutral-700 [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:shadow-[0_0_0_4px_var(--color-neutral-700)]";
+
 export const Toggle = ({
   label,
   hint,
@@ -26,7 +30,7 @@ export const Toggle = ({
   const changed = isChanged(checked, defaultValue);
   return (
     <div
-      className={`${controlStyles.labelRow} ${labelStyle(disabled, changed)} ${controlStyles.wrapRow}`}
+      className={`${controlStyles.labelRow} ${labelStyle(disabled, changed)} ${controlStyles.wrapRow} ${tint}`}
     >
       <label
         className={`${controlStyles.labelRow} ${controlStyles.target} grow`}

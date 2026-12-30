@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { Disclosure, Section } from "../src";
 import { withArgState } from "./arg-state";
@@ -106,6 +106,107 @@ export const ChildMargin: Story = {
       canvas.getByText("Spaced").getBoundingClientRect().top -
         title.getBoundingClientRect().bottom,
     ).toBe(16);
+  },
+};
+
+export const Sticky: Story = {
+  render: (args) => (
+    <div data-testid="scroller" className="h-48 overflow-y-auto">
+      <Section {...args} />
+      <Section {...args} title="Output" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("button", { name: "Display" });
+    const top = () => scroller.getBoundingClientRect().top;
+
+    scroller.scrollTop = 100;
+    await expect(title.getBoundingClientRect().top).toBe(top());
+    const box = title.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + 1, box.y + box.height / 2);
+    await expect(title.contains(hit)).toBe(true);
+
+    const row = title.closest("h2")?.parentElement;
+    await expect(row && getComputedStyle(row).backgroundColor).not.toBe(
+      "rgba(0, 0, 0, 0)",
+    );
+
+    const slider = within(
+      canvas.getByRole("region", { name: "Display" }),
+    ).getByRole("slider");
+    slider.focus();
+    await expect(slider.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      title.getBoundingClientRect().bottom,
+    );
+
+    const next = canvas.getByRole("region", { name: "Output" });
+    scroller.scrollTop += next.getBoundingClientRect().top - top() + 20;
+    await expect(
+      canvas.getByRole("button", { name: "Output" }).getBoundingClientRect()
+        .top,
+    ).toBe(top());
+    await expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      top(),
+    );
+  },
+};
+
+export const StickyWrappedTitle: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: {
+    title: "Performance and quality settings",
+    children: (
+      <>
+        <DemoControls />
+        <a href="#notes">Notes</a>
+        <DemoControls />
+      </>
+    ),
+  },
+  render: (args) => (
+    <div data-testid="scroller" className="h-48 w-32 overflow-y-auto">
+      <Section {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("button", {
+      name: "Performance and quality settings",
+    });
+    const notes = canvas.getByRole("link", { name: "Notes" });
+    scroller.scrollTop +=
+      notes.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top -
+      10;
+    // The title row's height is measured after the first layout.
+    await waitFor(() =>
+      expect(getComputedStyle(notes).scrollMarginTop).not.toBe("44px"),
+    );
+    notes.focus();
+    await expect(notes.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      title.getBoundingClientRect().bottom,
+    );
+  },
+};
+
+export const CloseWhileStuck: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: (args) => (
+    <div data-testid="scroller" className="h-48 overflow-y-auto">
+      <Section {...args} />
+      <Section {...args} title="Output" open />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByTestId("scroller");
+    const title = canvas.getByRole("button", { name: "Display" });
+    scroller.scrollTop = 150;
+    await userEvent.click(title);
+    await expect(title).toHaveAttribute("aria-expanded", "false");
+    await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      scroller.getBoundingClientRect().top,
+    );
   },
 };
 
