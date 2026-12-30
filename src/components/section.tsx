@@ -8,7 +8,7 @@ export type SectionProps = Omit<
 >;
 
 const stickyTitle =
-  "sticky top-0 z-10 bg-(--frame-surface,var(--color-neutral-800))";
+  "sticky top-0 z-1 focus-within:z-2 hover:z-2 active:z-2 [&_:focus-visible]:-outline-offset-2 bg-(--frame-surface,var(--color-neutral-800))";
 
 // Every descendant, since an app may put any focusable element in a section.
 const bodyClearOfStuckTitle =
@@ -40,20 +40,25 @@ export const Section = (props: SectionProps) => {
   useLayoutEffect(() => {
     if (props.open || !closing.current) return;
     closing.current = false;
-    ref.current?.scrollIntoView({ block: "nearest" });
+    // jsdom, for one, has no `scrollIntoView`.
+    ref.current?.scrollIntoView?.({ block: "nearest" });
   }, [props.open]);
 
   return (
     <section
       ref={ref}
       aria-label={props.title}
-      className="isolate space-y-2 border-t border-neutral-800 py-3 first:border-0 first:pt-0 last:pb-0"
+      className="space-y-2 border-t border-neutral-800 py-3 first:border-0 first:pt-0 last:pb-0"
     >
       <Disclosure
         {...props}
         onToggle={() => {
           closing.current = props.open;
           props.onToggle();
+          // A parent may refuse, and a later close is not this click's.
+          requestAnimationFrame(() => {
+            closing.current = false;
+          });
         }}
         titleRowClassName={stickyTitle}
         bodyClassName={bodyClearOfStuckTitle}

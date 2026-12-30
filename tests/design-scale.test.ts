@@ -121,6 +121,25 @@ describe("design scale", () => {
     ).toEqual([]);
   });
 
+  // A touch shows no `hover:`, so each hover colour needs its `active:` twin.
+  it.each(sources)("%s presses as it hovers", (path) => {
+    // Per literal, so one string's `active:` cannot stand in for another's.
+    const unpaired = stringLiterals(path).flatMap((literal) => {
+      const classes = literal.split(/\s+/);
+      return classes
+        .filter((token) => token.includes("hover"))
+        .filter(
+          (token) =>
+            !classes.includes(
+              token
+                .replace("[@media(hover:hover)]:", "")
+                .replaceAll("hover", "active"),
+            ),
+        );
+    });
+    expect(unpaired).toEqual([]);
+  });
+
   it.each(sources)("%s stays on the scales", (path) => {
     expect(
       stringLiterals(path).flatMap((classes) => offScale(classes, path)),

@@ -77,7 +77,7 @@ Where the browser lacks CSS anchor positioning (Safari before 26, for one), the 
 
 A `Section` carries its own space above and below, so stack sections as siblings with no gap between them.
 
-A `Section`'s title sticks to the top of the scrolling container while its section scrolls. Its fill is `neutral-800`; set `--frame-surface` to your panel's colour if it differs. Put no top padding on the scrolling element itself, or the content shows in the gap above the stuck title; pad an element inside it. `overflow: hidden`, `auto` or `scroll` on an element between the two stops the title sticking; `clip` does not.
+A `Section`'s title sticks to the top of the scrolling container while its section scrolls. Its fill is `neutral-800`; set `--frame-surface` to your panel's colour if it differs. Put no top padding on the scrolling element itself, or the content shows in the gap above the stuck title; pad an element inside it. `overflow: hidden`, `auto` or `scroll` on an element between the two stops the title sticking; `clip` does not. Open a popup from `action` in the top layer (`popover`, as `Hint` does): otherwise the next title can cover it, on touch screens above all.
 
 ## Releasing
 

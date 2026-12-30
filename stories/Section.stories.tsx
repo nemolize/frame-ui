@@ -127,6 +127,12 @@ export const Sticky: Story = {
     const hit = document.elementFromPoint(box.x + 1, box.y + box.height / 2);
     await expect(title.contains(hit)).toBe(true);
 
+    // Inside the button, or the scroller would clip its top edge.
+    await userEvent.tab();
+    await expect(title).toHaveFocus();
+    await expect(getComputedStyle(title).outlineOffset).toBe("-2px");
+    scroller.scrollTop = 100;
+
     const row = title.closest("h2")?.parentElement;
     await expect(row && getComputedStyle(row).backgroundColor).not.toBe(
       "rgba(0, 0, 0, 0)",
@@ -207,6 +213,98 @@ export const CloseWhileStuck: Story = {
     await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       scroller.getBoundingClientRect().top,
     );
+  },
+};
+
+export const UnderAppOverlay: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: (args) => (
+    <div className="relative">
+      <Section {...args} />
+      <div data-testid="overlay" className="absolute inset-0 z-5" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas
+      .getByRole("button", { name: "Display" })
+      .getBoundingClientRect();
+    await expect(
+      document.elementFromPoint(box.x + 1, box.y + box.height / 2),
+    ).toBe(canvas.getByTestId("overlay"));
+  },
+};
+
+export const AppPopup: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: (args) => (
+    <div>
+      <Section {...args}>
+        <div className="relative">
+          <div data-testid="popup" className="absolute z-50 h-48 w-full" />
+        </div>
+      </Section>
+      <Section {...args} title="Output" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas
+      .getByRole("button", { name: "Output" })
+      .getBoundingClientRect();
+    await expect(
+      document.elementFromPoint(box.x + 1, box.y + box.height / 2),
+    ).toBe(canvas.getByTestId("popup"));
+  },
+};
+
+export const ActionFocus: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: { action: <button type="button">menu</button>, children: null },
+  play: async ({ canvas }) => {
+    await userEvent.tab();
+    await userEvent.tab();
+    const button = canvas.getByRole("button", { name: "menu" });
+    await expect(button).toHaveFocus();
+    await expect(getComputedStyle(button).outlineOffset).toBe("-2px");
+  },
+};
+
+export const ActionPopup: Story = {
+  tags: ["!dev", "!autodocs"],
+  args: {
+    action: (
+      <span className="relative">
+        <button type="button">menu</button>
+        <span
+          data-testid="popup"
+          className="absolute top-full right-0 z-50 h-48 w-32"
+        />
+      </span>
+    ),
+    children: null,
+  },
+  render: (args) => (
+    <div>
+      <Section {...args} />
+      <Section {...args} title="Output" action={null} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByRole("button", { name: "menu" }).focus();
+    const popup = canvas.getByTestId("popup");
+    const box = popup.getBoundingClientRect();
+    const next = canvas
+      .getByRole("button", { name: "Output" })
+      .getBoundingClientRect();
+    const overNext = () =>
+      document.elementFromPoint(box.x + 1, next.y + next.height / 2);
+    await expect(overNext()).toBe(popup);
+
+    // Safari does not focus a clicked button, so the pointer has to do.
+    canvas.getByRole("button", { name: "menu" }).blur();
+    if (!("__vitest_browser__" in window)) return;
+    const { userEvent: pointer } = await import("vitest/browser");
+    await pointer.hover(canvas.getByRole("button", { name: "menu" }));
+    await expect(overNext()).toBe(popup);
   },
 };
 

@@ -12,9 +12,9 @@ export type ToggleProps = HintedProps &
     readonly onChange: (checked: boolean) => void;
   };
 
-// The shadow widens the fill without moving anything.
+// The shadow widens the fill without moving anything. `?` and `↺` lighten to stay readable on it.
 const tint =
-  "rounded not-has-[input:disabled]:has-[label:active]:bg-neutral-700 not-has-[input:disabled]:has-[label:active]:shadow-[0_0_0_4px_var(--color-neutral-700)] [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:bg-neutral-700 [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:shadow-[0_0_0_4px_var(--color-neutral-700)]";
+  "rounded not-has-[input:disabled]:has-[label:active]:bg-neutral-700 not-has-[input:disabled]:has-[label:active]:shadow-[0_0_0_4px_var(--color-neutral-700)] [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:bg-neutral-700 [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:shadow-[0_0_0_4px_var(--color-neutral-700)] not-has-[input:disabled]:has-[label:active]:[&_button]:text-neutral-200 not-has-[input:disabled]:has-[label:active]:[&_button>span]:border-neutral-300 [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:[&_button]:text-neutral-200 [@media(hover:hover)]:not-has-[input:disabled]:has-[label:hover]:[&_button>span]:border-neutral-300";
 
 export const Toggle = ({
   label,
