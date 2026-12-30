@@ -20,6 +20,7 @@ export const controlStyles = {
   focusSelected:
     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900",
   disabled: "disabled:opacity-50",
+  peerDisabled: "peer-disabled:opacity-50",
   selected:
     "bg-sky-500 text-neutral-900 enabled:hover:bg-sky-400 enabled:active:bg-sky-400",
   unselected:

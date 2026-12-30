@@ -47,24 +47,41 @@ export const Select = <T extends string>({
         })}
         {rowFill(id)}
       </div>
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => {
-          const selected = options.find(
-            (option) => option.value === event.target.value,
-          );
-          if (selected !== undefined) onChange(selected.value);
-        }}
-        className={`${controlStyles.belowLabelRow} ${controlStyles.field} ${controlStyles.target} h-[max(2.75rem,44px)] ${controlStyles.focus} ${controlStyles.disabled}`}
+      {/* The browser's own arrow cannot be placed, so it is drawn here. */}
+      <div
+        className={`${controlStyles.belowLabelRow} relative flex items-center text-neutral-200`}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        <select
+          id={id}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => {
+            const selected = options.find(
+              (option) => option.value === event.target.value,
+            );
+            if (selected !== undefined) onChange(selected.value);
+          }}
+          className={`peer ${controlStyles.field} ${controlStyles.target} h-[max(2.75rem,44px)] appearance-none pe-6 ${controlStyles.focus} ${controlStyles.disabled}`}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`pointer-events-none absolute end-1 size-4 ${controlStyles.peerDisabled}`}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </div>
     </div>
   );
 };

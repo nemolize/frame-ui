@@ -34,8 +34,13 @@ const exceptions: Readonly<Record<string, readonly string[]>> = {
   "src/components/disclosure.tsx": ["[font:inherit]"],
   // The text's share of a 44px option, beside the button's `px-0.5`.
   "src/components/segmented.tsx": ["min-w-[max(2.5rem,44px-0.25rem)]"],
-  // WebKit ignores `min-height` on a `<select>`.
-  "src/components/select.tsx": ["h-[max(2.75rem,44px)]"],
+  "src/components/select.tsx": [
+    // WebKit ignores `min-height` on a `<select>`.
+    "h-[max(2.75rem,44px)]",
+    // The drawn chevron's place, and the room the text leaves for it.
+    "end-1",
+    "pe-6",
+  ],
   // Placing the panel.
   "src/components/hint.tsx": [
     "max-h-[40dvh]",
